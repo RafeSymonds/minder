@@ -47,6 +47,10 @@ Changes need a same-origin JSON request with the `X-Minder-Request` header, so o
 | `launchd.userExclude` | Which agent labels to hide. |
 | `hostnames` | Extra public hostnames to check. |
 | `expectedOpenProcesses` | Processes allowed to listen on every network without a warning. |
+| `cloudflare.tokenFile` | A read-only Cloudflare API token, used to show who Access lets in. Defaults to `~/.config/minder/cloudflare-token`. |
+| `cloudflare.accountId` | Your Cloudflare account ID, needed when the token cannot list accounts. |
+
+To see who can open each public hostname, create a Cloudflare API token with "Access: Apps and Policies", "Access: Audit Logs" and "Access: Groups" set to Read, and save it with `(umask 077; cat > ~/.config/minder/cloudflare-token)`. The Addresses page then shows each hostname's Access policies and recent sign-ins. The token never reaches the browser.
 
 ## Limits
 

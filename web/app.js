@@ -791,6 +791,31 @@ function renderActivity() {
   ];
 }
 
+function apiCard(inv) {
+  const a = inv.access;
+  const ok = a.configured && !a.error;
+  const steps = h(
+    'ol',
+    { class: 'steps' },
+    h('li', {}, 'In the Cloudflare dashboard, open My Profile, API Tokens, and create a custom token.'),
+    h('li', {}, 'Give it account permissions "Access: Apps and Policies" Read and "Access: Audit Logs" Read, for your account only.'),
+    h('li', {}, 'In a terminal on this Mac, run this, paste the token, press Return, then Control-D. The file is readable only by you:', codeBlock(`(umask 077; cat > ${a.tokenFile})`)),
+  );
+  return h(
+    'div',
+    { class: 'card' },
+    h('h3', { text: 'Who has access' }),
+    h('p', { text: 'With a read-only Cloudflare API token, Minder shows the Access policy and recent sign-ins for each public hostname on the Addresses page. The token stays on this Mac.' }),
+    accessRow(
+      ok,
+      ok ? `Reading ${a.apps} Access application${a.apps === 1 ? '' : 's'}` : a.configured ? 'Token found, but it does not work' : 'No token yet',
+      ok ? (a.signInsError ? a.signInsError : `Sign-ins included. Checked ${a.checkedAt ? clock(a.checkedAt) : 'just now'}.`) : a.error ?? `Minder looks for it in ${a.tokenFile}.`,
+    ),
+    a.tokenFileLoose ? h('p', { class: 'form-error', text: `Other users on this Mac can read ${a.tokenFile}. Run chmod 600 on it.` }) : null,
+    ok ? null : steps,
+  );
+}
+
 async function loadSettings() {
   try {
     state.settings = await api('/api/settings');
@@ -949,7 +974,7 @@ function renderSettings(inv) {
         )
       : null,
   );
-  return [reach, access, checks, devices];
+  return [reach, access, apiCard(inv), checks, devices];
 }
 
 function skeleton(n) {
@@ -1198,8 +1223,74 @@ function routePanel(route) {
       { class: 'panel-body' },
       h('dl', { class: 'facts' }, route.hops.flatMap((hop) => [h('dt', { text: hop.label }), h('dd', {}, h('span', { class: `lamp ${hop.ok === true ? 'on' : hop.ok === false ? 'fault' : ''}`, 'aria-hidden': 'true' }), ' ', hop.value)]), h('dt', { text: 'Ingress' }), h('dd', { class: 'mono', text: route.origin })),
       route.wildcard ? null : h('p', { class: 'note' }, h('a', { href: `https://${route.hostname}`, target: '_blank', rel: 'noreferrer' }, `Open https://${route.hostname}`)),
+      accessSection(route),
     ),
   );
+}
+
+const DECISION_LABEL = { allow: 'Allow', deny: 'Block', bypass: 'Bypass', non_identity: 'Service auth' };
+
+// Who Cloudflare Access lets through this hostname, and who signed in lately.
+function accessSection(route) {
+  const status = state.inv?.access;
+  if (!status?.configured) {
+    return h(
+      'div',
+      { class: 'panel-section' },
+      h('h3', { class: 'label-caps', text: 'Who can open it' }),
+      h('p', { class: 'note' }, 'Minder needs a read-only Cloudflare API token to show this. ', h('a', { href: '#/settings', text: 'Set it up in Settings' }), '.'),
+    );
+  }
+  if (status.error) {
+    return h('div', { class: 'panel-section' }, h('h3', { class: 'label-caps', text: 'Who can open it' }), h('p', { class: 'form-error', text: status.error }));
+  }
+  const a = route.access;
+  if (!a) return null;
+  const policies = a.policies.length
+    ? h(
+        'div',
+        { class: 'policies' },
+        a.policies.map((p) =>
+          h(
+            'div',
+            { class: 'policy' },
+            h('div', { class: 'policy-head' }, h('span', { class: `pill${p.decision === 'deny' ? ' warn' : ''}`, text: DECISION_LABEL[p.decision] ?? p.decision }), h('strong', { text: p.name })),
+            h('p', {}, h('span', { class: 'note', text: 'Lets in ' }), p.include.join(', ') || 'nobody'),
+            p.require.length ? h('p', {}, h('span', { class: 'note', text: 'Also requires ' }), p.require.join(', ')) : null,
+            p.exclude.length ? h('p', {}, h('span', { class: 'note', text: 'Except ' }), p.exclude.join(', ')) : null,
+          ),
+        ),
+      )
+    : null;
+  const signIns = a.signIns.length
+    ? h(
+        'div',
+        { class: 'table-wrap' },
+        h(
+          'table',
+          {},
+          h('thead', {}, h('tr', {}, ['When', 'Who', 'Result'].map((t) => h('th', { scope: 'col', text: t })))),
+          h(
+            'tbody',
+            {},
+            a.signIns.map((e) =>
+              h('tr', {}, h('td', { text: clock(e.at) }), h('td', { text: e.email || 'unknown' }), h('td', {}, h('span', { class: `pill${e.allowed ? '' : ' warn'}`, text: e.allowed ? 'Allowed' : 'Blocked' }), e.country ? h('span', { class: 'note', text: ` ${e.country}` }) : null)),
+            ),
+          ),
+        ),
+      )
+    : h('p', { class: 'note', text: status.signInsError ?? 'No sign-ins in the recent log.' });
+  return [
+    h(
+      'div',
+      { class: 'panel-section' },
+      h('h3', { class: 'label-caps', text: 'Who can open it' }),
+      h('p', {}, h('strong', { text: a.who })),
+      a.app ? h('p', { class: 'note', text: `Access application "${a.app}"${a.sessionDuration ? `, sign-ins last ${a.sessionDuration}` : ''}.` }) : null,
+      policies,
+    ),
+    h('div', { class: 'panel-section' }, h('h3', { class: 'label-caps', text: 'Recent sign-ins' }), signIns),
+  ];
 }
 
 // Page chrome

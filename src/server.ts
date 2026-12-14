@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { AccessVerifier } from './access.ts';
+import { CloudflareAccess } from './cloudflare.ts';
 import { ActionError, ActivityLog, planAction, planServeAdd, runSteps, type ActivityEntry, type Step } from './actions.ts';
 import { authorize, checkMutation, type AuthResult } from './auth.ts';
 import { mergeConfig, normalizeTeamDomain, saveConfig, type Config } from './config.ts';
@@ -40,6 +41,7 @@ export type AppOptions = {
   activity?: ActivityLog;
   uid?: number;
   log?: (msg: string) => void;
+  cloudflare?: CloudflareAccess;
 };
 
 export class App {
@@ -54,6 +56,7 @@ export class App {
   private snapshot?: { snap: Snapshot; inv: Inventory; at: number };
   private collecting?: Promise<{ snap: Snapshot; inv: Inventory; at: number }>;
   private tailnetNames = new Set<string>();
+  private cloudflare: CloudflareAccess;
 
   constructor(opts: AppOptions) {
     this.cfg = opts.cfg;
@@ -64,6 +67,7 @@ export class App {
     this.activity = opts.activity ?? new ActivityLog();
     this.uid = opts.uid ?? process.getuid?.() ?? 501;
     this.log = opts.log ?? ((msg) => console.log(msg));
+    this.cloudflare = opts.cloudflare ?? new CloudflareAccess({ tokenFile: this.cfg.cloudflare.tokenFile, accountId: this.cfg.cloudflare.accountId || undefined });
   }
 
   async inventory(force = false): Promise<{ snap: Snapshot; inv: Inventory; at: number }> {
@@ -71,7 +75,7 @@ export class App {
     if (!force && fresh) return this.snapshot!;
     if (this.collecting) return this.collecting;
     this.collecting = (async () => {
-      const snap = await collectSnapshot(this.run, this.cfg, force);
+      const snap = await collectSnapshot(this.run, this.cfg, force, this.cloudflare);
       const inv = buildInventory(snap, this.cfg);
       // Show the exact commands behind each button (principle: Minder shows what it runs).
       for (const service of inv.services) {

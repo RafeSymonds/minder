@@ -17,6 +17,7 @@ import {
 } from './collectors/system.ts';
 import { collectTailscale, type ServeEntry, type TailscaleSnapshot } from './collectors/tailscale.ts';
 import { checkHostname, type PublicCheck } from './probe.ts';
+import { appFor, whoCanOpen, type AccessPolicy, type AccessSnapshot, type CloudflareAccess, type SignIn } from './cloudflare.ts';
 import { containerVerdict, launchdVerdict, worst, type Severity, type State, type Verdict } from './status.ts';
 
 export type Kind = 'agent' | 'daemon' | 'compose' | 'container' | 'tunnel' | 'serve' | 'session' | 'brew';
@@ -58,6 +59,8 @@ export type Route = {
   severity: Severity;
   status: string;
   check?: PublicCheck;
+  // Who Cloudflare Access lets through, when Minder has an API token.
+  access?: { app?: string; who: string; sessionDuration?: string; policies: AccessPolicy[]; signIns: SignIn[] };
 };
 
 export type Issue = { id: string; severity: Severity; title: string; detail: string; ref?: string };
@@ -79,6 +82,15 @@ export type Inventory = {
   tailnet: { available: boolean; error?: string; peers: TailscaleSnapshot['peers']; backendState?: string };
   issues: Issue[];
   errors: { source: string; message: string }[];
+  access: {
+    configured: boolean;
+    tokenFile: string;
+    tokenFileLoose?: boolean;
+    error?: string;
+    apps: number;
+    signInsError?: string;
+    checkedAt?: string;
+  };
 };
 
 export type Snapshot = {
@@ -92,6 +104,7 @@ export type Snapshot = {
   sessions: SessionsSnapshot;
   brew: { services: BrewService[]; error?: string };
   checks: Map<string, PublicCheck>;
+  access: AccessSnapshot;
   errors: { source: string; message: string }[];
 };
 
@@ -113,7 +126,7 @@ function humanSchedule(s: Schedule | undefined): string {
     .join('; ');
 }
 
-export async function collectSnapshot(run: Runner, cfg: Config, force = false): Promise<Snapshot> {
+export async function collectSnapshot(run: Runner, cfg: Config, force = false, cloudflare?: CloudflareAccess): Promise<Snapshot> {
   const errors: { source: string; message: string }[] = [];
   const safe = async <T>(source: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
     try {
@@ -152,14 +165,18 @@ export async function collectSnapshot(run: Runner, cfg: Config, force = false): 
     for (const r of c.ingress) if (r.hostname && !r.hostname.includes('*')) hostnames.add(r.hostname);
   }
   const checks = new Map<string, PublicCheck>();
-  await Promise.all([...hostnames].map(async (h) => checks.set(h, await checkHostname(h, force))));
+  const noAccess: AccessSnapshot = { configured: false, tokenFile: cfg.cloudflare.tokenFile, apps: [], signIns: [] };
+  const [access] = await Promise.all([
+    cloudflare ? safe('cloudflare access', () => cloudflare.snapshot(force), noAccess) : Promise.resolve(noAccess),
+    ...[...hostnames].map(async (h) => checks.set(h, await checkHostname(h, force))),
+  ]);
 
   if (!docker.available && docker.error) errors.push({ source: 'docker', message: docker.error });
   if (!tailscale.available && tailscale.error) errors.push({ source: 'tailscale', message: tailscale.error });
   if (cloudflared.tunnelsError) errors.push({ source: 'cloudflared', message: cloudflared.tunnelsError });
   if (brew.error) errors.push({ source: 'brew', message: brew.error });
 
-  return { procs, listeners, firewall, jobs, docker, tailscale, cloudflared, sessions, brew, checks, errors };
+  return { procs, listeners, firewall, jobs, docker, tailscale, cloudflared, sessions, brew, checks, access, errors };
 }
 
 export function buildInventory(snap: Snapshot, cfg: Config, now = new Date()): Inventory {
@@ -409,6 +426,21 @@ export function buildInventory(snap: Snapshot, cfg: Config, now = new Date()): I
     });
   }
 
+  // Who Cloudflare Access lets through each public hostname
+  if (snap.access.configured && !snap.access.error) {
+    for (const route of routes) {
+      const host = route.hostname.split('/')[0];
+      const app = appFor(host, snap.access.apps);
+      if (route.wildcard && !app) continue;
+      const signIns = snap.access.signIns.filter((e) => e.domain.split('/')[0] === host).slice(0, 25);
+      route.access = app
+        ? { app: app.name, who: whoCanOpen(app), sessionDuration: app.sessionDuration, policies: app.policies, signIns }
+        : { who: 'Anyone. No Access application covers it.', policies: [], signIns };
+      const pub = route.hops.find((h) => h.label === 'Public');
+      if (pub && app && route.check?.behindAccess) pub.value = `Access: ${route.access.who}`;
+    }
+  }
+
   // tailscale serve
   const dns = snap.tailscale.self?.dnsName;
   for (const entry of snap.tailscale.serve) {
@@ -541,6 +573,15 @@ export function buildInventory(snap: Snapshot, cfg: Config, now = new Date()): I
     },
     issues,
     errors: snap.errors,
+    access: {
+      configured: snap.access.configured,
+      tokenFile: snap.access.tokenFile,
+      tokenFileLoose: snap.access.tokenFileLoose,
+      error: snap.access.error,
+      apps: snap.access.apps.length,
+      signInsError: snap.access.signInsError,
+      checkedAt: snap.access.checkedAt,
+    },
   };
 }
 

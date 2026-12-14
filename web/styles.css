@@ -1463,6 +1463,50 @@ textarea.input {
   color: var(--text-3);
 }
 
+.policies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.policy {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.policy p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.policy-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-section > p {
+  margin: 0 0 6px;
+}
+
+.steps {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  color: var(--text-2);
+  max-width: 68ch;
+}
+
+.steps li + li {
+  margin-top: 6px;
+}
+
+.steps .codeblock {
+  margin-top: 6px;
+}
+
 /* Activity */
 
 .entry {

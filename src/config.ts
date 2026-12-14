@@ -31,6 +31,8 @@ export type Config = {
   // Process names whose all-interface listeners are expected (Apple services).
   expectedOpenProcesses: string[];
   dockerHost: string;
+  // Read-only Cloudflare API access, for showing who can open each hostname.
+  cloudflare: { tokenFile: string; accountId: string };
   bin: BinMap;
 };
 
@@ -47,6 +49,7 @@ export const DEFAULT_CONFIG: Config = {
   hostnames: [],
   expectedOpenProcesses: ['launchd', 'kdc', 'rapportd', 'symptomsd', 'ControlCenter', 'sharingd'],
   dockerHost: `unix://${join(homedir(), '.docker/run/docker.sock')}`,
+  cloudflare: { tokenFile: join(homedir(), '.config/minder/cloudflare-token'), accountId: '' },
   bin: { ...DEFAULT_BIN },
 };
 
@@ -97,6 +100,10 @@ export function mergeConfig(raw: unknown): Config {
   cfg.hostnames = stringList(raw.hostnames, cfg.hostnames).map((h) => h.toLowerCase());
   cfg.expectedOpenProcesses = stringList(raw.expectedOpenProcesses, cfg.expectedOpenProcesses);
   if (typeof raw.dockerHost === 'string' && raw.dockerHost) cfg.dockerHost = raw.dockerHost;
+  if (isObject(raw.cloudflare)) {
+    if (typeof raw.cloudflare.tokenFile === 'string' && raw.cloudflare.tokenFile.startsWith('/')) cfg.cloudflare.tokenFile = raw.cloudflare.tokenFile;
+    if (typeof raw.cloudflare.accountId === 'string' && /^[a-f0-9]{32}$/.test(raw.cloudflare.accountId)) cfg.cloudflare.accountId = raw.cloudflare.accountId;
+  }
   if (isObject(raw.bin)) {
     for (const key of Object.keys(cfg.bin) as (keyof BinMap)[]) {
       const value = raw.bin[key];

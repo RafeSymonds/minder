@@ -9,6 +9,7 @@ import { ActivityLog } from '../src/actions.ts';
 import { mergeConfig } from '../src/config.ts';
 import type { Runner } from '../src/exec.ts';
 import { App } from '../src/server.ts';
+import { CloudflareAccess } from '../src/cloudflare.ts';
 
 // A fake machine: no services, so the server can be exercised without touching
 // launchd or Docker.
@@ -40,6 +41,7 @@ before(async () => {
     configFile: join(dir, 'config.json'),
     activity: new ActivityLog(join(dir, 'activity.jsonl')),
     log: () => {},
+    cloudflare: new CloudflareAccess({ tokenFile: join(dir, 'no-token') }),
   });
   await app.warm();
   server = app.server();
