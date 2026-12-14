@@ -1,0 +1,1204 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T23:20:53.727Z",
+  "title": "Design System: Minder",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#171717",
+        "oklch": "oklch(20.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--primary",
+        "description": "Primary button fill and the switch track when on."
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--on-primary",
+        "description": "Label on the primary button and the switch knob when on."
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Link Blue",
+        "canonical": "#0a66d6",
+        "oklch": "oklch(53.1% 0.189 257.8)",
+        "tonalRamp": [
+          "#000a22",
+          "#002151",
+          "#003b85",
+          "#0258bd",
+          "#2a79e7",
+          "#5c9efe",
+          "#a0c6fe",
+          "#e5efff"
+        ],
+        "mode": "light",
+        "cssVar": "--accent",
+        "description": "Links, link buttons, focus outline, focused input border, caret."
+      },
+      "accent-soft": {
+        "role": "secondary",
+        "displayName": "Focus Halo",
+        "canonical": "rgba(10, 102, 214, 0.16)",
+        "oklch": "oklch(53.1% 0.189 257.8)",
+        "tonalRamp": [
+          "#000a22",
+          "#002151",
+          "#003b85",
+          "#0258bd",
+          "#2a79e7",
+          "#5c9efe",
+          "#a0c6fe",
+          "#e5efff"
+        ],
+        "mode": "light",
+        "cssVar": "--accent-soft",
+        "description": "3px ring around focused inputs and search, and text selection."
+      },
+      "selected": {
+        "role": "secondary",
+        "displayName": "Selected Row",
+        "canonical": "#f0f6ff",
+        "oklch": "oklch(97.1% 0.014 258.3)",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4047",
+          "#595e65",
+          "#787e85",
+          "#9a9fa6",
+          "#c1c4c9",
+          "#edeef0"
+        ],
+        "mode": "light",
+        "cssVar": "--selected",
+        "description": "Background of the row whose detail panel is open."
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Running Green",
+        "canonical": "#17a34a",
+        "oklch": "oklch(62.7% 0.170 149.2)",
+        "tonalRamp": [
+          "#001003",
+          "#002d0e",
+          "#034e1f",
+          "#04712f",
+          "#069741",
+          "#55b66c",
+          "#96d7a1",
+          "#e0f5e3"
+        ],
+        "mode": "light",
+        "cssVar": "--ok",
+        "description": "Dot fill for a running service. Nothing else is green."
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Attention Amber",
+        "canonical": "#f5a524",
+        "oklch": "oklch(78.2% 0.158 72.3)",
+        "tonalRamp": [
+          "#130800",
+          "#341f00",
+          "#583802",
+          "#805301",
+          "#aa6f03",
+          "#d08f2e",
+          "#eabb7f",
+          "#fbecd9"
+        ],
+        "mode": "light",
+        "cssVar": "--warn",
+        "description": "Dot fill for degraded and starting services, and the warning count fill."
+      },
+      "warn-text": {
+        "role": "status",
+        "displayName": "Amber Text",
+        "canonical": "#995900",
+        "oklch": "oklch(52.6% 0.119 64.0)",
+        "tonalRamp": [
+          "#150800",
+          "#371d01",
+          "#5d3401",
+          "#864e04",
+          "#ac6d27",
+          "#ca9159",
+          "#e5bb95",
+          "#faecdf"
+        ],
+        "mode": "light",
+        "cssVar": "--warn-text",
+        "description": "Degraded status text, stale freshness, ports open beyond the machine and tailnet."
+      },
+      "warn-bg": {
+        "role": "status",
+        "displayName": "Amber Wash",
+        "canonical": "#fff6e6",
+        "oklch": "oklch(97.6% 0.023 82.1)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#28231a",
+          "#453f33",
+          "#645d4f",
+          "#847c6f",
+          "#a49e91",
+          "#c8c3ba",
+          "#f0eeeb"
+        ],
+        "mode": "light",
+        "cssVar": "--warn-bg",
+        "description": "Background of the warning pill."
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Fault Red",
+        "canonical": "#e5484d",
+        "oklch": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4b0009",
+          "#7c0115",
+          "#b10223",
+          "#d63f45",
+          "#f36f6d",
+          "#ffaaa6",
+          "#ffe8e7"
+        ],
+        "mode": "light",
+        "cssVar": "--danger",
+        "description": "Dot fill for failed and crash-looping services."
+      },
+      "danger-text": {
+        "role": "status",
+        "displayName": "Red Text",
+        "canonical": "#c42b2f",
+        "oklch": "oklch(53.8% 0.189 25.2)",
+        "tonalRamp": [
+          "#1f0001",
+          "#4b0005",
+          "#7c000f",
+          "#af0d1d",
+          "#d44241",
+          "#f1716a",
+          "#feaba3",
+          "#fee9e6"
+        ],
+        "mode": "light",
+        "cssVar": "--danger-text",
+        "description": "Failed status text, broken hops, form errors, danger hover label, banner text. Light mode only: confirm button and alert count fill."
+      },
+      "danger-bg": {
+        "role": "status",
+        "displayName": "Red Wash",
+        "canonical": "#fdeded",
+        "oklch": "oklch(95.9% 0.017 17.5)",
+        "tonalRamp": [
+          "#0f0a0a",
+          "#2a2222",
+          "#483c3d",
+          "#675a5a",
+          "#877979",
+          "#a79b9b",
+          "#cbc2c2",
+          "#f1eeed"
+        ],
+        "mode": "light",
+        "cssVar": "--danger-bg",
+        "description": "Error banner fill."
+      },
+      "danger-border": {
+        "role": "status",
+        "displayName": "Red Edge",
+        "canonical": "#f4b7b9",
+        "oklch": "oklch(83.6% 0.071 16.5)",
+        "tonalRamp": [
+          "#180506",
+          "#3a181b",
+          "#5e3033",
+          "#814d4f",
+          "#a26d6f",
+          "#c19091",
+          "#debabb",
+          "#f7ebeb"
+        ],
+        "mode": "light",
+        "cssVar": "--danger-border",
+        "description": "Error banner border and the danger button border on hover."
+      },
+      "dot-off": {
+        "role": "status",
+        "displayName": "Off Gray",
+        "canonical": "#b8b8b8",
+        "oklch": "oklch(78.3% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--dot-off",
+        "description": "Dot fill for stopped, idle, exited and unchecked states."
+      },
+      "on-warn": {
+        "role": "status",
+        "displayName": "Amber Ink",
+        "canonical": "#1a1100",
+        "oklch": "oklch(18.4% 0.038 85.8)",
+        "tonalRamp": [
+          "#0f0b03",
+          "#2a2313",
+          "#483f2a",
+          "#675c45",
+          "#877c65",
+          "#a79d88",
+          "#cbc3b4",
+          "#f1eee9"
+        ],
+        "mode": "both",
+        "description": "Label on the amber count fill. Literal, both modes."
+      },
+      "white": {
+        "role": "status",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "both",
+        "description": "Label on solid red fills and the switch knob when off. Literal, both modes."
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#fafafa",
+        "oklch": "oklch(98.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--bg",
+        "description": "Canvas behind the work column, and the sidebar."
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--surface",
+        "description": "Cards, rows, top bar, detail panel, inputs, default buttons."
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Hover Gray",
+        "canonical": "#f5f5f5",
+        "oklch": "oklch(97.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--surface-2",
+        "description": "Row and nav hover, column headers, code blocks, logs."
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Pressed Gray",
+        "canonical": "#ebebeb",
+        "oklch": "oklch(94.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--surface-3",
+        "description": "Current nav item, pressed button, neutral pill, skeleton bars."
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e6e6e6",
+        "oklch": "oklch(92.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--border",
+        "description": "Every 1px divider and container border."
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#d1d1d1",
+        "oklch": "oklch(86.1% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--border-strong",
+        "description": "Button and input borders, switch off track, empty-state dashed border."
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink Text",
+        "canonical": "#171717",
+        "oklch": "oklch(20.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--text",
+        "description": "Primary text, row names, headings."
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "#525252",
+        "oklch": "oklch(43.9% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--text-2",
+        "description": "Row status, nav items at rest, card descriptions."
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Muted Text",
+        "canonical": "#6b6b6b",
+        "oklch": "oklch(52.8% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "light",
+        "cssVar": "--text-3",
+        "description": "Column headers, secondary lines, timestamps, counts, placeholders, labels."
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Ink (dark)",
+        "canonical": "#ededed",
+        "oklch": "oklch(94.6% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--primary",
+        "description": "Primary button fill and the switch track when on."
+      },
+      "on-primary-dark": {
+        "role": "primary",
+        "displayName": "On Ink (dark)",
+        "canonical": "#0a0a0a",
+        "oklch": "oklch(14.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--on-primary",
+        "description": "Label on the primary button and the switch knob when on."
+      },
+      "accent-dark": {
+        "role": "secondary",
+        "displayName": "Link Blue (dark)",
+        "canonical": "#52a8ff",
+        "oklch": "oklch(71.7% 0.152 251.0)",
+        "tonalRamp": [
+          "#000b1d",
+          "#002547",
+          "#024175",
+          "#035fa8",
+          "#2b80d1",
+          "#5da3eb",
+          "#99c9fd",
+          "#e4f0fe"
+        ],
+        "mode": "dark",
+        "cssVar": "--accent",
+        "description": "Links, link buttons, focus outline, focused input border, caret."
+      },
+      "accent-soft-dark": {
+        "role": "secondary",
+        "displayName": "Focus Halo (dark)",
+        "canonical": "rgba(82, 168, 255, 0.2)",
+        "oklch": "oklch(71.7% 0.152 251.0)",
+        "tonalRamp": [
+          "#000b1d",
+          "#002547",
+          "#024175",
+          "#035fa8",
+          "#2b80d1",
+          "#5da3eb",
+          "#99c9fd",
+          "#e4f0fe"
+        ],
+        "mode": "dark",
+        "cssVar": "--accent-soft",
+        "description": "3px ring around focused inputs and search, and text selection."
+      },
+      "selected-dark": {
+        "role": "secondary",
+        "displayName": "Selected Row (dark)",
+        "canonical": "#13202f",
+        "oklch": "oklch(23.9% 0.034 252.7)",
+        "tonalRamp": [
+          "#060c12",
+          "#1b2531",
+          "#344150",
+          "#505f71",
+          "#707f91",
+          "#92a0b0",
+          "#bbc5d1",
+          "#ebeff3"
+        ],
+        "mode": "dark",
+        "cssVar": "--selected",
+        "description": "Background of the row whose detail panel is open."
+      },
+      "ok-dark": {
+        "role": "status",
+        "displayName": "Running Green (dark)",
+        "canonical": "#22c55e",
+        "oklch": "oklch(72.3% 0.192 149.6)",
+        "tonalRamp": [
+          "#001003",
+          "#002d0f",
+          "#004e1f",
+          "#057131",
+          "#019743",
+          "#43b965",
+          "#8ed99c",
+          "#def6e2"
+        ],
+        "mode": "dark",
+        "cssVar": "--ok",
+        "description": "Dot fill for a running service. Nothing else is green."
+      },
+      "warn-dark": {
+        "role": "status",
+        "displayName": "Attention Amber (dark)",
+        "canonical": "#f5a524",
+        "oklch": "oklch(78.2% 0.158 72.3)",
+        "tonalRamp": [
+          "#130800",
+          "#341f00",
+          "#583802",
+          "#805301",
+          "#aa6f03",
+          "#d08f2e",
+          "#eabb7f",
+          "#fbecd9"
+        ],
+        "mode": "dark",
+        "cssVar": "--warn",
+        "description": "Dot fill for degraded and starting services, and the warning count fill."
+      },
+      "warn-text-dark": {
+        "role": "status",
+        "displayName": "Amber Text (dark)",
+        "canonical": "#fbbf24",
+        "oklch": "oklch(83.7% 0.164 84.4)",
+        "tonalRamp": [
+          "#110a00",
+          "#302101",
+          "#523c01",
+          "#775801",
+          "#9f7600",
+          "#c69618",
+          "#e2bf79",
+          "#f8edd7"
+        ],
+        "mode": "dark",
+        "cssVar": "--warn-text",
+        "description": "Degraded status text, stale freshness, ports open beyond the machine and tailnet."
+      },
+      "warn-bg-dark": {
+        "role": "status",
+        "displayName": "Amber Wash (dark)",
+        "canonical": "rgba(245, 165, 36, 0.12)",
+        "oklch": "oklch(78.2% 0.158 72.3)",
+        "tonalRamp": [
+          "#130800",
+          "#341f00",
+          "#583802",
+          "#805301",
+          "#aa6f03",
+          "#d08f2e",
+          "#eabb7f",
+          "#fbecd9"
+        ],
+        "mode": "dark",
+        "cssVar": "--warn-bg",
+        "description": "Background of the warning pill."
+      },
+      "danger-dark": {
+        "role": "status",
+        "displayName": "Fault Red (dark)",
+        "canonical": "#e5484d",
+        "oklch": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4b0009",
+          "#7c0115",
+          "#b10223",
+          "#d63f45",
+          "#f36f6d",
+          "#ffaaa6",
+          "#ffe8e7"
+        ],
+        "mode": "dark",
+        "cssVar": "--danger",
+        "description": "Dot fill for failed and crash-looping services."
+      },
+      "danger-text-dark": {
+        "role": "status",
+        "displayName": "Red Text (dark)",
+        "canonical": "#ff7a7e",
+        "oklch": "oklch(73.5% 0.162 20.1)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4b000d",
+          "#7b021c",
+          "#a52735",
+          "#c94e55",
+          "#e7797b",
+          "#fcabaa",
+          "#ffe8e8"
+        ],
+        "mode": "dark",
+        "cssVar": "--danger-text",
+        "description": "Red text on dark surfaces: failed status, broken hops, form errors, danger hover label, banner text."
+      },
+      "danger-bg-dark": {
+        "role": "status",
+        "displayName": "Red Wash (dark)",
+        "canonical": "rgba(229, 72, 77, 0.14)",
+        "oklch": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4b0009",
+          "#7c0115",
+          "#b10223",
+          "#d63f45",
+          "#f36f6d",
+          "#ffaaa6",
+          "#ffe8e7"
+        ],
+        "mode": "dark",
+        "cssVar": "--danger-bg",
+        "description": "Error banner fill."
+      },
+      "danger-border-dark": {
+        "role": "status",
+        "displayName": "Red Edge (dark)",
+        "canonical": "rgba(229, 72, 77, 0.4)",
+        "oklch": "oklch(62.6% 0.193 23.0)",
+        "tonalRamp": [
+          "#1f0002",
+          "#4b0009",
+          "#7c0115",
+          "#b10223",
+          "#d63f45",
+          "#f36f6d",
+          "#ffaaa6",
+          "#ffe8e7"
+        ],
+        "mode": "dark",
+        "cssVar": "--danger-border",
+        "description": "Error banner border and the danger button border on hover."
+      },
+      "dot-off-dark": {
+        "role": "status",
+        "displayName": "Off Gray (dark)",
+        "canonical": "#575757",
+        "oklch": "oklch(45.7% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--dot-off",
+        "description": "Dot fill for stopped, idle, exited and unchecked states."
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Page (dark)",
+        "canonical": "#0a0a0a",
+        "oklch": "oklch(14.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--bg",
+        "description": "Canvas behind the work column, and the sidebar."
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface (dark)",
+        "canonical": "#111111",
+        "oklch": "oklch(17.8% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--surface",
+        "description": "Cards, rows, top bar, detail panel, inputs, default buttons."
+      },
+      "surface-2-dark": {
+        "role": "neutral",
+        "displayName": "Hover Gray (dark)",
+        "canonical": "#1a1a1a",
+        "oklch": "oklch(21.8% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--surface-2",
+        "description": "Row and nav hover, column headers, code blocks, logs."
+      },
+      "surface-3-dark": {
+        "role": "neutral",
+        "displayName": "Pressed Gray (dark)",
+        "canonical": "#242424",
+        "oklch": "oklch(26.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--surface-3",
+        "description": "Current nav item, pressed button, neutral pill, skeleton bars."
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "#262626",
+        "oklch": "oklch(26.9% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--border",
+        "description": "Every 1px divider and container border."
+      },
+      "border-strong-dark": {
+        "role": "neutral",
+        "displayName": "Control Edge (dark)",
+        "canonical": "#3a3a3a",
+        "oklch": "oklch(34.8% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--border-strong",
+        "description": "Button and input borders, switch off track, empty-state dashed border."
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Ink Text (dark)",
+        "canonical": "#ededed",
+        "oklch": "oklch(94.6% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--text",
+        "description": "Primary text, row names, headings."
+      },
+      "text-2-dark": {
+        "role": "neutral",
+        "displayName": "Secondary Text (dark)",
+        "canonical": "#a3a3a3",
+        "oklch": "oklch(71.5% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--text-2",
+        "description": "Row status, nav items at rest, card descriptions."
+      },
+      "text-3-dark": {
+        "role": "neutral",
+        "displayName": "Muted Text (dark)",
+        "canonical": "#8f8f8f",
+        "oklch": "oklch(65.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ],
+        "mode": "dark",
+        "cssVar": "--text-3",
+        "description": "Column headers, secondary lines, timestamps, counts, placeholders, labels."
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "View title, product name in the sidebar, detail panel title, card titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Group headings above each card of rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text. Card descriptions cap at 68ch."
+      },
+      "body-medium": {
+        "displayName": "Body Medium",
+        "purpose": "Row names, sidebar nav items, activity entry titles."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Row status, facts lists, tables, route hops, notes, last-updated time."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, tabs, form labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column and table headers, panel section labels, command labels, pills. Sentence case."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Secondary lines under row names, field hints, machine name, sidebar footer."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Paths, commands, code blocks, mono facts. Logs use 0.75rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06)",
+        "purpose": "Toasts and the open phone drawer, light mode."
+      },
+      {
+        "name": "pop-dark",
+        "value": "0 8px 24px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4)",
+        "purpose": "Toasts and the open phone drawer, dark mode."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--accent-soft)",
+        "purpose": "Focused input or search field, with a blue border."
+      },
+      {
+        "name": "knob",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.25)",
+        "purpose": "Switch knob only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The one curve for every transition and keyframe except the spinner."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover, focus and color changes on rows, buttons, nav items, tabs, fields; row action reveal."
+      },
+      {
+        "name": "switch",
+        "value": "180ms",
+        "purpose": "Switch knob slide."
+      },
+      {
+        "name": "toast-in",
+        "value": "200ms",
+        "purpose": "Toast rises 8px and fades in."
+      },
+      {
+        "name": "drawer",
+        "value": "220ms",
+        "purpose": "Phone sidebar drawer slide."
+      },
+      {
+        "name": "dot-change",
+        "value": "900ms",
+        "purpose": "A status dot that changed color scales from 2x to 1x once."
+      },
+      {
+        "name": "spin",
+        "value": "900ms linear infinite",
+        "purpose": "Refresh icon while fetching."
+      },
+      {
+        "name": "dot-pulse",
+        "value": "1.6s infinite",
+        "purpose": "Starting and crash-looping dots pulse to 35% opacity."
+      },
+      {
+        "name": "reduced",
+        "value": "1ms",
+        "purpose": "Every animation and transition under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel-narrow",
+        "value": "1180px",
+        "purpose": "Viewport max-width. Detail panel narrows from 460px to 400px."
+      },
+      {
+        "name": "phone",
+        "value": "780px",
+        "purpose": "Viewport max-width. Single column, drawer sidebar, full-screen panel, two-line rows."
+      },
+      {
+        "name": "work-narrow",
+        "value": "760px",
+        "purpose": "Container max-width on the work column. Rows drop actions, hops wrap to two columns."
+      },
+      {
+        "name": "touch",
+        "value": "(hover: none)",
+        "purpose": "Row actions always visible, no row hover tint."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: surface fill, control edge border, ink label. Hover gray on hover, pressed gray on press.",
+      "html": "<button class=\"ds-btn\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 6.5h14M5 10.5h14M5 14.5h10M5 18.5h6\"/></svg>Logs</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--radius, 6px); border: 1px solid var(--border-strong, #d1d1d1); background: var(--surface, #ffffff); color: var(--text, #171717); font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), border-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), opacity 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:hover { background: var(--surface-2, #f5f5f5); } .ds-btn:active { background: var(--surface-3, #ebebeb); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; } .ds-btn .ds-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The first non-destructive action in a group. Ink fill, black in light mode and white in dark. Hover drops to 88% opacity.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3\"/><path d=\"M19.5 4.5v4.2h-4.2\"/></svg>Restart</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--radius, 6px); border: 1px solid var(--border-strong, #d1d1d1); background: var(--surface, #ffffff); color: var(--text, #171717); font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), border-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), opacity 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:hover { background: var(--surface-2, #f5f5f5); } .ds-btn:active { background: var(--surface-3, #ebebeb); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; } .ds-btn .ds-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ds-btn-primary, .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--primary, #171717); border-color: var(--primary, #171717); color: var(--on-primary, #ffffff); } .ds-btn-primary:hover { opacity: 0.88; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-confirm",
+      "description": "Stop, disable and remove. Neutral at rest, red label and edge on hover, solid deep red with a white \"Confirm\" label for four seconds after the first click.",
+      "html": "<div class=\"ds-pair\"><button class=\"ds-btn ds-btn-danger\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/></svg>Stop</button><button class=\"ds-btn ds-btn-confirm\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/></svg>Confirm stop</button></div>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--radius, 6px); border: 1px solid var(--border-strong, #d1d1d1); background: var(--surface, #ffffff); color: var(--text, #171717); font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), border-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), opacity 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn:hover { background: var(--surface-2, #f5f5f5); } .ds-btn:active { background: var(--surface-3, #ebebeb); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; } .ds-btn .ds-icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ds-pair { display: flex; gap: 8px; flex-wrap: wrap; } .ds-btn-danger:hover { color: var(--danger-text, #c42b2f); border-color: var(--danger-border, #f4b7b9); } .ds-btn-confirm, .ds-btn-confirm:hover, .ds-btn-confirm:active { background: #c42b2f; border-color: #c42b2f; color: #ffffff; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above in Control type, hint below in muted Caption. Border darkens on hover and turns blue with a 3px halo on focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-team\">Team domain</label><input class=\"ds-input\" id=\"ds-team\" placeholder=\"your-team.cloudflareaccess.com\"><span class=\"ds-hint\">The host of your Access login page.</span></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 5px; font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); color: var(--text, #171717); } .ds-label { font-size: 0.8125rem; font-weight: 500; } .ds-hint { font-size: 0.75rem; color: var(--text-3, #6b6b6b); } .ds-input { width: 100%; max-width: 520px; min-height: 34px; padding: 6px 10px; border-radius: var(--radius, 6px); border: 1px solid var(--border-strong, #d1d1d1); background: var(--surface, #ffffff); color: var(--text, #171717); font-family: inherit; font-size: 0.875rem; transition: border-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-input::placeholder { color: var(--text-3, #6b6b6b); opacity: 1; } .ds-input:hover { border-color: var(--text-3, #6b6b6b); } .ds-input:focus { outline: 0; border-color: var(--accent, #0a66d6); box-shadow: 0 0 0 3px var(--accent-soft, rgba(10, 102, 214, 0.16)); }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Plate with product and machine name over icon nav items. Hover gray on hover, pressed gray for the current page, a solid red count when something is broken.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-plate\"><span class=\"ds-plate-name\">Minder</span><span class=\"ds-plate-host\">my-mac-mini</span></div><ul class=\"ds-nav\"><li><a href=\"#\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4.5\" width=\"16\" height=\"4\" rx=\"1\"/><rect x=\"4\" y=\"10\" width=\"16\" height=\"4\" rx=\"1\"/><rect x=\"4\" y=\"15.5\" width=\"16\" height=\"4\" rx=\"1\"/></svg>Directory<span class=\"ds-count ds-alert\">2</span></a></li><li><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.5v17\"/><path d=\"M5 5.5h10.5l2.5 2.5-2.5 2.5H5z\"/><path d=\"M19 13.5H8.5L6 16l2.5 2.5H19z\"/></svg>Addresses<span class=\"ds-count\">3</span></a></li><li><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3.5v4.5M15 3.5v4.5\"/><path d=\"M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z\"/><path d=\"M12 17v3.5\"/></svg>Ports<span class=\"ds-count\">35</span></a></li><li><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7.5V12l3 2\"/></svg>Activity</a></li><li><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20\"/><circle cx=\"15\" cy=\"7\" r=\"2.5\"/><circle cx=\"9\" cy=\"17\" r=\"2.5\"/></svg>Settings</a></li></ul></nav>",
+      "css": ".ds-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ds-rail { width: 236px; background: var(--bg, #fafafa); border-right: 1px solid var(--border, #e6e6e6); font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.875rem; color: var(--text, #171717); } .ds-plate { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 56px; padding: 8px 18px; border-bottom: 1px solid var(--border, #e6e6e6); } .ds-plate-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; } .ds-plate-host { font-size: 0.75rem; color: var(--text-3, #6b6b6b); line-height: 1.2; } .ds-nav { list-style: none; margin: 0; padding: 10px; display: flex; flex-direction: column; gap: 2px; } .ds-nav a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--radius, 6px); color: var(--text-2, #525252); text-decoration: none; font-weight: 500; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-nav a:hover { background: var(--surface-2, #f5f5f5); color: var(--text, #171717); } .ds-nav a[aria-current='page'] { background: var(--surface-3, #ebebeb); color: var(--text, #171717); } .ds-nav a:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; } .ds-count { margin-left: auto; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--text-3, #6b6b6b); } .ds-count.ds-alert { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #c42b2f; color: #ffffff; font-weight: 600; text-align: center; line-height: 18px; }"
+    },
+    {
+      "name": "Filter Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Muted Control labels with counts over a hairline. Hover and selected turn ink, and the selected tab gains a 2px ink underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">All<span class=\"ds-n\">51</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Needs attention<span class=\"ds-n\">2</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Running<span class=\"ds-n\">43</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Stopped<span class=\"ds-n\">6</span></button></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border, #e6e6e6); font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); } .ds-tab { position: relative; padding: 8px 10px 10px; border: 0; background: transparent; color: var(--text-3, #6b6b6b); font-family: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-tab:hover, .ds-tab[aria-selected='true'] { color: var(--text, #171717); } .ds-tab[aria-selected='true']::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text, #171717); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; } .ds-n { margin-left: 5px; font-variant-numeric: tabular-nums; color: var(--text-3, #6b6b6b); }"
+    },
+    {
+      "name": "Exposure Pills",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Neutral by default. The amber pill is the only colored one, for a port open to the local network or every network that is not an expected macOS service.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill\">This Mac</span><span class=\"ds-pill\">Tailnet</span><span class=\"ds-pill ds-pill-warn\">Every network</span></div>",
+      "css": ".ds-pills { display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); } .ds-pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; background: var(--surface-3, #ebebeb); color: var(--text-2, #525252); } .ds-pill-warn { background: var(--warn-bg, #fff6e6); color: var(--warn-text, #995900); }"
+    },
+    {
+      "name": "Service Rows",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "The signature list: a bordered card with a gray column header, 8px status dots, hairline dividers, a hover gray hover and icon actions revealed on hover or focus. Only problems color the status text.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-board-head\"><span></span><span>Name</span><span>State</span><span class=\"ds-right\">Port</span><span></span></div><div class=\"ds-strip\" tabindex=\"0\"><span class=\"ds-dot ds-on\" role=\"img\" aria-label=\"Running\"></span><span class=\"ds-who\"><span class=\"ds-name\">com.rafe.minder</span><span class=\"ds-sub\">node</span></span><span class=\"ds-status\">Running <span class=\"ds-since\">· 36 min</span></span><span class=\"ds-unit\">8790</span><span class=\"ds-controls\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Restart com.rafe.minder\" title=\"Restart\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3\"/><path d=\"M19.5 4.5v4.2h-4.2\"/></svg></button><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Stop com.rafe.minder\" title=\"Stop\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/></svg></button></span></div><div class=\"ds-strip ds-sev-3\" tabindex=\"0\"><span class=\"ds-dot ds-fault ds-pulse\" role=\"img\" aria-label=\"Crash looping\"></span><span class=\"ds-who\"><span class=\"ds-name\">com.rafe.screeps-alert-watch</span><span class=\"ds-sub\">node</span></span><span class=\"ds-status\">Crash looping, exit 1</span><span class=\"ds-unit\">—</span><span class=\"ds-controls\"><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Restart com.rafe.screeps-alert-watch\" title=\"Restart\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3\"/><path d=\"M19.5 4.5v4.2h-4.2\"/></svg></button><button class=\"ds-icon-btn\" type=\"button\" aria-label=\"Stop com.rafe.screeps-alert-watch\" title=\"Stop\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/></svg></button></span></div><div class=\"ds-strip\" tabindex=\"0\"><span class=\"ds-dot\" role=\"img\" aria-label=\"Exited\"></span><span class=\"ds-who\"><span class=\"ds-name\">com.rafe.rc-tmux.up</span><span class=\"ds-sub\">bash</span></span><span class=\"ds-status\">Ran and exited cleanly</span><span class=\"ds-unit\">—</span><span class=\"ds-controls\"></span></div></div>",
+      "css": ".ds-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ds-board { display: flex; flex-direction: column; border: 1px solid var(--border, #e6e6e6); border-radius: var(--radius-card, 10px); background: var(--surface, #ffffff); overflow: hidden; font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.875rem; line-height: 1.45; color: var(--text, #171717); } .ds-board-head, .ds-strip { display: grid; grid-template-columns: 18px minmax(0, 1.6fr) minmax(0, 1fr) 96px 72px; gap: 14px; padding: 8px 12px 8px 16px; } .ds-board-head { background: var(--surface-2, #f5f5f5); border-bottom: 1px solid var(--border, #e6e6e6); font-size: 0.75rem; font-weight: 500; color: var(--text-3, #6b6b6b); } .ds-right { text-align: right; } .ds-strip { align-items: center; min-height: 52px; padding: 7px 12px 7px 16px; background: var(--surface, #ffffff); cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-strip + .ds-strip { border-top: 1px solid var(--border, #e6e6e6); } .ds-strip:hover { background: var(--surface-2, #f5f5f5); } .ds-strip:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: -2px; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot-off, #b8b8b8); } .ds-dot.ds-on { background: var(--ok, #17a34a); } .ds-dot.ds-fault { background: var(--danger, #e5484d); } .ds-dot.ds-pulse { animation: ds-pulse 1.6s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) infinite; } @keyframes ds-pulse { 50% { opacity: 0.35; } } .ds-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; } .ds-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-sub { font-size: 0.75rem; color: var(--text-3, #6b6b6b); } .ds-status { min-width: 0; font-size: 0.8125rem; color: var(--text-2, #525252); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-since { color: var(--text-3, #6b6b6b); } .ds-sev-3 .ds-status { color: var(--danger-text, #c42b2f); } .ds-unit { justify-self: end; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-2, #525252); } .ds-controls { display: grid; grid-template-columns: 32px 32px; gap: 4px; justify-content: end; opacity: 0; transition: opacity 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-strip:hover .ds-controls, .ds-strip:focus-within .ds-controls { opacity: 1; } .ds-icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius, 6px); background: transparent; color: var(--text-2, #525252); cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-icon-btn:hover { background: var(--surface-2, #f5f5f5); color: var(--text, #171717); } .ds-icon-btn:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "codeblock",
+      "description": "A command or path with a copy button. Wraps only after a slash or at a space, never inside a name.",
+      "html": "<div class=\"ds-codeblock\"><code><span class=\"ds-seg\">sudo</span> <span class=\"ds-seg\">launchctl</span> <span class=\"ds-seg\">kickstart</span> <span class=\"ds-seg\">-k</span> <span class=\"ds-seg\">system/</span><wbr><span class=\"ds-seg\">com.cloudflare.cloudflared</span></code><button class=\"ds-copy\" type=\"button\" aria-label=\"Copy\" title=\"Copy\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8.5\" y=\"8.5\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5\"/></svg></button></div>",
+      "css": ".ds-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ds-codeblock { display: flex; align-items: flex-start; gap: 4px; min-width: 0; max-width: 360px; padding: 4px 4px 4px 10px; border-radius: var(--radius, 6px); border: 1px solid var(--border, #e6e6e6); background: var(--surface-2, #f5f5f5); color: var(--text, #171717); } .ds-codeblock code { flex: 1; min-width: 0; padding-top: 3px; white-space: pre-wrap; overflow-wrap: normal; word-break: normal; font-family: var(--mono, ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace); font-size: 0.78rem; line-height: 1.6; } .ds-seg { white-space: nowrap; } .ds-copy { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border: 0; border-radius: var(--radius, 6px); background: transparent; color: var(--text-2, #525252); cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-copy:hover { background: var(--surface-2, #f5f5f5); color: var(--text, #171717); } .ds-copy:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch-on",
+      "description": "Control edge track when off, ink track when on. The knob slides 14px over 180ms.",
+      "html": "<div class=\"ds-switches\"><label class=\"ds-switch\"><input type=\"checkbox\" checked>Accept requests through Cloudflare</label><label class=\"ds-switch\"><input type=\"checkbox\">Serve on the tailnet</label></div>",
+      "css": ".ds-switches { display: flex; flex-direction: column; gap: 10px; } .ds-switch { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif); font-size: 0.875rem; font-weight: 500; color: var(--text, #171717); cursor: pointer; } .ds-switch input { position: relative; appearance: none; width: 34px; height: 20px; margin: 0; border-radius: 999px; background: var(--border-strong, #d1d1d1); cursor: pointer; transition: background-color 150ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 180ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-switch input:checked { background: var(--primary, #171717); } .ds-switch input:checked::after { background: var(--on-primary, #ffffff); transform: translateX(14px); } .ds-switch input:focus-visible { outline: 2px solid var(--accent, #0a66d6); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Dashboard",
+    "overview": "Minder is a conventional ops dashboard for one Mac mini, held to the polish of the Vercel dashboard. Neutral gray surfaces, 1px borders, standard rows and tables, and light and dark modes that follow the operating system. When the machine is healthy the page is calm and nearly colorless. Color appears only where something needs attention, so a crash loop or a dead route is the first thing the eye finds among forty healthy rows.\n\nDensity is that of a working tool: 14px body text, 52px rows, a 236px sidebar, and a detail panel that opens at the right and carries the actions for the selected row. Hierarchy comes from weight and three text grays, not from size or ornament. One blue marks links, focus and the selected row. The primary button is ink: black in light mode, white in dark. State changes ease over 150ms on cubic-bezier(0.22, 1, 0.36, 1), and reduced motion collapses every transition and animation to 1ms.\n\nThe system has no theme. It carries no texture, signature palette, decorative type or illustrated states, because the product commits to a conventional neutral dashboard and a themed look needs the owner's approval before it returns.",
+    "keyCharacteristics": [
+      "Neutral grays in light and dark, switched by `prefers-color-scheme`.",
+      "Status lives in 8px dots in four steps: gray, green, amber, red.",
+      "Amber and red text, pills and counts appear only for problems.",
+      "Rows sit in bordered cards with a gray column header, a hover tint and hover-revealed icon actions.",
+      "Platform sans for everything. Monospace only for paths, commands, logs and key hints.",
+      "Flat surfaces. The one shadow is for things that float above the page."
+    ],
+    "rules": [
+      {
+        "name": "The Problems-Only Color Rule",
+        "body": "Amber and red appear as text, pill, count or banner only when something needs attention. A healthy service gets a green 8px dot and gray text, never green text, a green pill or a green tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "Blue marks links, focus, text selection and the selected row. It never fills a button, labels a status or decorates a heading.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Primary Rule",
+        "body": "The primary action is ink on surface. Only the first non-destructive action in a group is primary, and a destructive action never is.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Sizes Rule",
+        "body": "Sans text is 12, 13, 14 or 16px (0.75, 0.8125, 0.875 or 1rem). Hierarchy comes from weight (400, 500, 600) and the three text grays, never from a new size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono For Machines Rule",
+        "body": "Monospace is for what a user could paste into a terminal: paths, commands, logs and key hints. Code breaks only after a slash or at a space, never inside a name.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Counts, ports, durations, timestamps and table cells use tabular numerals so columns line up.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "A shadow means the element floats above the page. Everything inside the page stays flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Radii Rule",
+        "body": "6px for anything clicked or typed into, 10px for anything that holds rows or messages. Only pill and dot shapes are fully round.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do use the CSS custom properties (var(--surface), var(--text-3)) for every color so light and dark modes follow the system.",
+      "Do show health as an 8px dot plus a status phrase, and keep amber and red text, the warning pill and the alert count for problems.",
+      "Do list things in a 10px-cornered card with a hover gray column header, hairline dividers, a hover gray hover and the selected row tint.",
+      "Do keep row actions as 32px icon buttons revealed on hover, focus or selection, with the action name in aria-label and title.",
+      "Do make stop, disable and remove take a second click within four seconds, shown as a solid red \"Confirm ...\" button.",
+      "Do set paths, commands and logs in mono and break them only after a slash or at a space.",
+      "Do use tabular numerals for counts, ports, durations and times.",
+      "Do ease state changes over 150ms on cubic-bezier(0.22, 1, 0.36, 1) and honor reduced motion."
+    ],
+    "donts": [
+      "Don't introduce a themed world, texture, signature palette or decorative type without asking. The product commits to a conventional neutral dashboard, and a themed bronze \"lobby directory\" look was rejected.",
+      "Don't color healthy states: no green text, green pills or green tints.",
+      "Don't use the accent blue for buttons, badges or status.",
+      "Don't make a destructive button red at rest or make it the primary button.",
+      "Don't put shadows on cards, rows, the top bar or the detail panel.",
+      "Don't add uppercase tracked labels or eyebrow text above headings. Labels are 12px sentence case in muted gray.",
+      "Don't add sans text sizes beyond 12, 13, 14 and 16px.",
+      "Don't let code wrap inside a name or at arbitrary characters."
+    ]
+  }
+}
