@@ -3,6 +3,8 @@ import { TtlCache } from './cache.ts';
 export type PublicCheck = {
   status: number | null;
   behindAccess: boolean;
+  // Host of the Access login page the hostname redirects to, such as team.cloudflareaccess.com.
+  accessHost?: string;
   ok: boolean;
   summary: string;
   checkedAt: string;
@@ -16,7 +18,15 @@ export function classify(status: number | null, location: string | null): Public
   const checkedAt = new Date().toISOString();
   if (status === null) return { status, behindAccess: false, ok: false, summary: 'No response', checkedAt };
   const behindAccess = Boolean(location && /cloudflareaccess\.com/.test(location));
-  if (behindAccess) return { status, behindAccess, ok: true, summary: 'Behind Cloudflare Access', checkedAt };
+  if (behindAccess) {
+    let accessHost: string | undefined;
+    try {
+      accessHost = new URL(location!).host;
+    } catch {
+      accessHost = undefined;
+    }
+    return { status, behindAccess, accessHost, ok: true, summary: 'Behind Cloudflare Access', checkedAt };
+  }
   if (status === 530) return { status, behindAccess, ok: false, summary: 'Tunnel has no connector (530)', checkedAt };
   if (status === 502 || status === 503 || status === 504) {
     return { status, behindAccess, ok: false, summary: `Origin unreachable (${status})`, checkedAt };

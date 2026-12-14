@@ -189,6 +189,7 @@ export class App {
       case '/api/activity':
         return this.json(res, 200, { entries: this.activity.list() });
       case '/api/settings':
+        await this.inventory();
         return this.json(res, 200, this.settingsView());
       default:
         return this.json(res, 404, { error: 'Unknown endpoint.' });
@@ -204,6 +205,31 @@ export class App {
       refreshSeconds: this.cfg.refreshSeconds,
       hostnames: this.cfg.hostnames,
       tailnetName: [...this.tailnetNames][0] ?? null,
+      cloudflareAccountId: this.cfg.cloudflare.accountId || null,
+      detected: this.detectPublic(this.cfg.cloudflareHosts[0]),
+    };
+  }
+
+  // What Minder can see about its own public hostname: whether a tunnel routes it
+  // here, which Access application guards it, and that application's team and AUD.
+  private detectPublic(host: string | undefined) {
+    const inv = this.snapshot?.inv;
+    if (!host || !inv) return null;
+    const route = inv.routes.find((r) => r.hostname === host);
+    const port = this.cfg.listen.port;
+    const toMinder = Boolean(route && new RegExp(`(127\\.0\\.0\\.1|localhost):${port}(/|$)`).test(route.origin));
+    return {
+      host,
+      routed: toMinder,
+      tunnel: route?.tunnel ?? null,
+      routeOrigin: route?.origin ?? null,
+      behindAccess: route?.check?.behindAccess ?? null,
+      teamDomain: route?.check?.accessHost ?? null,
+      app: route?.access?.app ?? null,
+      appId: route?.access?.appId ?? null,
+      aud: route?.access?.aud ?? null,
+      who: route?.access?.who ?? null,
+      tokenReady: inv.access.configured && !inv.access.error,
     };
   }
 

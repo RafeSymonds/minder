@@ -1507,6 +1507,49 @@ textarea.input {
   margin-top: 6px;
 }
 
+.checklist {
+  margin: 4px 0 6px;
+}
+
+.advanced {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.advanced summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.advanced summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced summary .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 150ms var(--ease);
+}
+
+.advanced[open] > summary .icon {
+  transform: rotate(90deg);
+}
+
+.advanced > .note {
+  margin: 10px 0 0;
+}
+
+.access-row a.btn {
+  text-decoration: none;
+}
+
 /* Activity */
 
 .entry {
@@ -1887,6 +1930,15 @@ textarea.input {
 
   .panel-head .close {
     display: none;
+  }
+
+  .access-row {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+
+  .access-row > :last-child:not(.what) {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .facts {

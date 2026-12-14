@@ -50,6 +50,9 @@ const state = {
   confirm: null,
   busy: new Set(),
   serveError: '',
+  // A form with unsaved edits is not redrawn by background refreshes.
+  formDirty: false,
+  advancedOpen: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -176,7 +179,11 @@ async function refresh(force = false) {
     state.inv = inv;
     if (sig !== state.signature) {
       state.signature = sig;
-      render();
+      if (state.formDirty && !force) {
+        renderChrome();
+      } else {
+        render();
+      }
     } else {
       renderChrome();
     }
@@ -230,6 +237,7 @@ function closePanel() {
 
 function onRoute() {
   parseHash();
+  state.formDirty = false;
   closeMenu();
   if (state.view === 'activity') loadActivity();
   if (state.view === 'settings') loadSettings();
@@ -655,7 +663,10 @@ function serveForm(inv) {
     state.serveError = '';
     try {
       const res = await api('/api/serve', { httpsPort: Number(https.value), targetPort: Number(local.value) });
-      if (res.ok) toast(true, `Serving 127.0.0.1:${local.value} on the tailnet.`, res.entry.steps.map((s) => s.command).join('\n'));
+      if (res.ok) {
+        state.formDirty = false;
+        toast(true, `Serving 127.0.0.1:${local.value} on the tailnet.`, res.entry.steps.map((s) => s.command).join('\n'));
+      }
       else state.serveError = res.error;
     } catch (error) {
       state.serveError = error.message;
@@ -879,15 +890,17 @@ function renderSettings(inv) {
         cf.enabled && s.cloudflareHosts.length > 0,
         'Cloudflare',
         cf.enabled && s.cloudflareHosts.length
-          ? `https://${s.cloudflareHosts[0]} behind Cloudflare Access${routeToMinder ? '' : '. No tunnel route points at Minder yet.'}`
-          : 'Off. Set it up below to open Minder from anywhere, behind Cloudflare Access.',
+          ? `https://${s.cloudflareHosts[0]}, after a Cloudflare sign-in${routeToMinder ? '' : '. No tunnel sends it here yet.'}`
+          : 'Off. Set it up below to open Minder from anywhere after a Cloudflare sign-in.',
       ),
     ),
   );
 
+  const d = s.detected;
+  const host = s.cloudflareHosts[0] ?? '';
   const hostsInput = h('input', { class: 'input', id: 'cf-hosts', value: s.cloudflareHosts.join(', '), placeholder: 'minder.example.com', autocomplete: 'off', spellcheck: 'false' });
-  const teamInput = h('input', { class: 'input', id: 'cf-team', value: cf.teamDomain, placeholder: 'your-team.cloudflareaccess.com', autocomplete: 'off', spellcheck: 'false' });
-  const audInput = h('input', { class: 'input mono', id: 'cf-aud', value: cf.aud, placeholder: 'Application Audience (AUD) tag', autocomplete: 'off', spellcheck: 'false' });
+  const teamInput = h('input', { class: 'input', id: 'cf-team', value: cf.teamDomain || d?.teamDomain || '', placeholder: 'your-team.cloudflareaccess.com', autocomplete: 'off', spellcheck: 'false' });
+  const audInput = h('input', { class: 'input mono', id: 'cf-aud', value: cf.aud || d?.aud || '', autocomplete: 'off', spellcheck: 'false' });
   const emailsInput = h('textarea', { class: 'input', id: 'cf-emails', placeholder: 'you@example.com', spellcheck: 'false' });
   emailsInput.value = cf.allowedEmails.join('\n');
   const enabled = h('input', { type: 'checkbox', id: 'cf-enabled', checked: cf.enabled });
@@ -908,7 +921,8 @@ function renderSettings(inv) {
           },
         },
       });
-      toast(true, 'Saved the Cloudflare settings.');
+      state.formDirty = false;
+      toast(true, enabled.checked ? 'Saved. Minder accepts signed-in requests through Cloudflare.' : 'Saved. Minder refuses requests through Cloudflare.');
     } catch (error) {
       state.settingsError = error.message;
     } finally {
@@ -917,16 +931,76 @@ function renderSettings(inv) {
     }
   };
 
+  // Three things make the public address work. Minder checks each one itself.
+  const appLink =
+    s.cloudflareAccountId && d?.appId
+      ? `https://dash.cloudflare.com/${s.cloudflareAccountId}/one/access-controls/apps/self-hosted/${d.appId}/edit`
+      : 'https://one.dash.cloudflare.com/';
+  const settingsMatch = Boolean(d && d.teamDomain && cf.teamDomain === d.teamDomain && (!d.aud || cf.aud === d.aud));
+  const step = (state, title, detail, extra) =>
+    h(
+      'div',
+      { class: 'access-row' },
+      h('span', { class: `lamp ${state === true ? 'on' : state === false ? 'warn' : ''}`, role: 'img', 'aria-label': state === true ? 'Done' : state === false ? 'Needs work' : 'Unknown' }),
+      h('div', { class: 'what' }, h('strong', { text: title }), h('span', { text: detail })),
+      extra ?? h('span'),
+    );
+  const checklist = !host
+    ? h('p', { class: 'note', text: 'Enter the public hostname below, then save. Minder checks the rest.' })
+    : h(
+        'div',
+        { class: 'sudo checklist' },
+        step(
+          d ? d.routed : null,
+          '1. The tunnel sends it to this Mac',
+          d?.routed ? `${host} reaches Minder through the ${d.tunnel} tunnel.` : `No tunnel sends ${host} to http://127.0.0.1:${port} yet. Add that ingress rule to a tunnel on this Mac.`,
+        ),
+        step(
+          d ? Boolean(d.behindAccess) : null,
+          '2. Cloudflare asks for a sign-in',
+          d?.behindAccess
+            ? d.app
+              ? `The Access application "${d.app}" lets in ${d.who}.`
+              : 'Visitors see the Cloudflare sign-in page first.'
+            : `${host} does not ask for a sign-in yet. Create an Access application for it in Cloudflare.`,
+          h('a', { class: 'btn', href: appLink, target: '_blank', rel: 'noreferrer' }, d?.app ? 'Change who' : 'Open Cloudflare', icon('external')),
+        ),
+        step(
+          cf.enabled ? settingsMatch || (d && !d.teamDomain ? null : false) : false,
+          '3. Minder checks every sign-in',
+          !cf.enabled
+            ? 'Off. Turn on the switch below to let signed-in requests through.'
+            : settingsMatch
+              ? `Minder accepts only sign-ins for this application, from ${cf.teamDomain}.`
+              : d?.teamDomain
+                ? 'The saved team or application does not match what Cloudflare reports. Save to use the detected values.'
+                : 'Minder can check this once the hostname shows the Cloudflare sign-in page.',
+        ),
+      );
+
+  const headline = cf.enabled
+    ? settingsMatch && d?.routed && d?.behindAccess
+      ? `On. Anyone opening https://${host} signs in with Cloudflare first${d.who ? `, and only ${d.who} can get in` : ''}.`
+      : 'On, but a step below still needs attention.'
+    : 'Off. Minder refuses every request that comes through Cloudflare.';
+
   const access = h(
     'form',
     { class: 'card', on: { submit: saveAccess } },
-    h('h3', { text: 'Cloudflare Access' }),
-    h('p', { text: 'Cloudflare Access signs every request it lets through. Minder checks that signature itself, so a request that reaches the tunnel without passing Access is refused.' }),
-    h('label', { class: 'switch' }, enabled, 'Accept requests through Cloudflare'),
-    h('div', { class: 'field' }, h('label', { for: 'cf-hosts', text: 'Public hostname' }), hostsInput, h('span', { class: 'hint', text: `Add the same hostname to a tunnel ingress rule that points at http://127.0.0.1:${port}.` })),
-    h('div', { class: 'field' }, h('label', { for: 'cf-team', text: 'Team domain' }), teamInput, h('span', { class: 'hint', text: 'The host of your Access login page, such as your-team.cloudflareaccess.com.' })),
-    h('div', { class: 'field' }, h('label', { for: 'cf-aud', text: 'AUD tag' }), audInput, h('span', { class: 'hint', text: 'Open the Access application for this hostname. It is under Additional settings, as AUD tag.' })),
-    h('div', { class: 'field' }, h('label', { for: 'cf-emails', text: 'Allowed emails' }), emailsInput, h('span', { class: 'hint', text: 'Optional. Leave empty to accept anyone the Access policy accepts.' })),
+    h('h3', { text: 'Open Minder from anywhere' }),
+    h('p', { text: headline }),
+    checklist,
+    h('label', { class: 'switch' }, enabled, 'Let signed-in people open Minder through Cloudflare'),
+    h('div', { class: 'field' }, h('label', { for: 'cf-hosts', text: 'Public address' }), hostsInput),
+    h(
+      'details',
+      { class: 'advanced', open: state.advancedOpen, on: { toggle: (e) => { state.advancedOpen = e.target.open; } } },
+      h('summary', {}, icon('chevron'), 'Advanced'),
+      h('p', { class: 'note', text: d?.tokenReady ? 'Minder fills these in from Cloudflare. Change them only if the detection is wrong.' : 'Minder fills these in from the sign-in page it is redirected to. With the Cloudflare token it also fills in the application tag.' }),
+      h('div', { class: 'field' }, h('label', { for: 'cf-team', text: 'Cloudflare team' }), teamInput, h('span', { class: 'hint', text: 'The host of your sign-in page, such as your-team.cloudflareaccess.com.' })),
+      h('div', { class: 'field' }, h('label', { for: 'cf-aud', text: 'Application tag (AUD)' }), audInput, h('span', { class: 'hint', text: 'Identifies the Access application, so a sign-in for another app is refused.' })),
+      h('div', { class: 'field' }, h('label', { for: 'cf-emails', text: 'Only these emails' }), emailsInput, h('span', { class: 'hint', text: 'Optional. Minder refuses anyone else even when Cloudflare lets them in. Leave empty to trust the Cloudflare policy.' })),
+    ),
     h('div', { class: 'form-actions' }, h('button', { type: 'submit', class: 'btn primary', 'aria-busy': state.settingsSaving ? 'true' : null, text: 'Save' }), state.settingsError ? h('span', { class: 'form-error', role: 'alert', text: state.settingsError }) : null),
   );
 
@@ -946,6 +1020,7 @@ function renderSettings(inv) {
           event.preventDefault();
           try {
             state.settings = await api('/api/settings', { refreshSeconds: Number(refreshSelect.value), hostnames: extraHosts.value.split(/[\s,]+/).filter(Boolean) });
+            state.formDirty = false;
             toast(true, 'Saved.');
             refresh(true);
           } catch (error) {
@@ -1394,6 +1469,12 @@ function closeMenu() {
 // Start
 
 function init() {
+  document.addEventListener('input', (e) => {
+    if (e.target instanceof Element && e.target.closest('#view form')) state.formDirty = true;
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target instanceof Element && e.target.closest('#view form')) state.formDirty = true;
+  });
   $('search').addEventListener('input', (e) => {
     state.filter = e.target.value;
     render();

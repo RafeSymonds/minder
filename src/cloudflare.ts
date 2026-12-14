@@ -20,6 +20,7 @@ export type AccessPolicy = {
 export type AccessApp = {
   id: string;
   name: string;
+  aud?: string;
   domains: string[];
   sessionDuration?: string;
   policies: AccessPolicy[];
@@ -250,6 +251,7 @@ export class CloudflareAccess {
         return {
           id: String(app.id ?? ''),
           name: String(app.name ?? ''),
+          aud: typeof app.aud === 'string' ? app.aud : undefined,
           domains: appDomains(app),
           sessionDuration: typeof app.session_duration === 'string' ? app.session_duration : undefined,
           policies: (Array.isArray(app.policies) ? app.policies : []).map((p) => mapPolicy(p, groupNames, reusable)),

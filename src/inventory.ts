@@ -60,7 +60,7 @@ export type Route = {
   status: string;
   check?: PublicCheck;
   // Who Cloudflare Access lets through, when Minder has an API token.
-  access?: { app?: string; who: string; sessionDuration?: string; policies: AccessPolicy[]; signIns: SignIn[] };
+  access?: { app?: string; appId?: string; aud?: string; who: string; sessionDuration?: string; policies: AccessPolicy[]; signIns: SignIn[] };
 };
 
 export type Issue = { id: string; severity: Severity; title: string; detail: string; ref?: string };
@@ -434,7 +434,7 @@ export function buildInventory(snap: Snapshot, cfg: Config, now = new Date()): I
       if (route.wildcard && !app) continue;
       const signIns = snap.access.signIns.filter((e) => e.domain.split('/')[0] === host).slice(0, 25);
       route.access = app
-        ? { app: app.name, who: whoCanOpen(app), sessionDuration: app.sessionDuration, policies: app.policies, signIns }
+        ? { app: app.name, appId: app.id, aud: app.aud, who: whoCanOpen(app), sessionDuration: app.sessionDuration, policies: app.policies, signIns }
         : { who: 'Anyone. No Access application covers it.', policies: [], signIns };
       const pub = route.hops.find((h) => h.label === 'Public');
       if (pub && app && route.check?.behindAccess) pub.value = `Access: ${route.access.who}`;
