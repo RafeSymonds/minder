@@ -293,6 +293,45 @@ export class App {
       return this.json(res, entry.ok ? 200 : 500, { ok: entry.ok, entry, error: entry.ok ? undefined : lastOutput(entry) });
     }
 
+    if (path === '/api/access/email') {
+      const host = String(body.host ?? '').toLowerCase();
+      const email = String(body.email ?? '').trim().toLowerCase();
+      const add = body.action === 'add';
+      if (body.action !== 'add' && body.action !== 'remove') throw new ActionError('Unknown action.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ActionError('Enter a full email address.');
+      const { inv } = await this.inventory(true);
+      const route = inv.routes.find((r) => r.hostname === host);
+      const access = route?.access;
+      if (!access?.appId) throw new ActionError(`No Access application covers ${host}.`, 404);
+      // Edit the allow policy that already lists people by email, else the first allow policy.
+      const allow = access.policies.filter((p) => p.decision === 'allow');
+      const policy = allow.find((p) => p.include.some((r) => r.includes('@') && !r.startsWith('anyone @'))) ?? allow[0];
+      if (!policy) throw new ActionError('This Access application has no allow policy to add people to.');
+      if (!add && auth.via === 'cloudflare' && auth.user === email) {
+        throw new ActionError('You are signed in through Cloudflare as this email, so removing it would lock you out. Do it from the tailnet or on the Mac.', 409);
+      }
+      const result = await this.cloudflare.changeEmail({ appId: access.appId, policyId: policy.id, reusable: policy.reusable, email, add });
+      const entry: ActivityEntry = {
+        at: new Date().toISOString(),
+        service: `access:${access.app}`,
+        action: add ? 'grant' : 'revoke',
+        via: auth.via,
+        user: auth.user,
+        ok: result.ok,
+        steps: [
+          {
+            command: `Cloudflare API: ${add ? 'add' : 'remove'} ${email} ${add ? 'to' : 'from'} Access policy "${policy.name}"${policy.sharedWith.length ? ` (also used by ${policy.sharedWith.join(', ')})` : ''}`,
+            code: result.ok ? 0 : 1,
+            output: result.ok ? '' : result.message,
+          },
+        ],
+      };
+      await this.activity.add(entry);
+      this.snapshot = undefined;
+      if (!result.ok) return this.json(res, 400, { ok: false, error: result.message });
+      return this.json(res, 200, { ok: true, policy: policy.name, sharedWith: policy.sharedWith });
+    }
+
     if (path === '/api/settings') {
       const next = mergeConfig({ ...structuredClone(this.cfg), ...pickSettings(body, this.cfg) });
       next.bin = this.cfg.bin;

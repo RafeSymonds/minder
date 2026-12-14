@@ -10,6 +10,10 @@ import { TtlCache } from './cache.ts';
 export type AccessRule = string;
 
 export type AccessPolicy = {
+  id: string;
+  // A reusable policy can be attached to several applications.
+  reusable: boolean;
+  sharedWith: string[];
   name: string;
   decision: string; // allow, deny, bypass, non_identity
   include: AccessRule[];
@@ -47,7 +51,10 @@ export type AccessSnapshot = {
   checkedAt?: string;
 };
 
-export type FetchFn = (url: string, init: { headers: Record<string, string>; signal?: AbortSignal }) => Promise<{
+export type FetchFn = (
+  url: string,
+  init: { headers: Record<string, string>; signal?: AbortSignal; method?: string; body?: string },
+) => Promise<{
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
@@ -121,7 +128,11 @@ export function mapPolicy(p: unknown, groups: Map<string, string>, reusable: Map
   // An application can list a reusable policy by reference only.
   if (!Array.isArray(raw.include) && typeof raw.id === 'string' && reusable.has(raw.id)) raw = { ...raw, ...reusable.get(raw.id) };
   const rules = (key: string) => (Array.isArray(raw[key]) ? (raw[key] as unknown[]).map((r) => describeRule(r, groups)) : []);
+  const id = String(raw.id ?? '');
   return {
+    id,
+    reusable: raw.reusable === true || reusable.has(id),
+    sharedWith: [],
     name: String(raw.name ?? 'Unnamed policy'),
     decision: String(raw.decision ?? 'allow'),
     include: rules('include'),
@@ -174,6 +185,7 @@ export class CloudflareAccess {
   private tokenFile: string;
   private accountId?: string;
   private cache = new TtlCache<AccessSnapshot>(5 * 60 * 1000);
+  private account?: string;
 
   constructor(opts: { tokenFile?: string; accountId?: string; fetchFn?: FetchFn } = {}) {
     this.tokenFile = opts.tokenFile ?? defaultTokenFile();
@@ -192,21 +204,27 @@ export class CloudflareAccess {
   }
 
   private async get(token: string, path: string): Promise<{ ok: true; result: unknown } | { ok: false; status: number; message: string }> {
+    return this.call(token, 'GET', path);
+  }
+
+  private async call(token: string, method: string, path: string, body?: unknown): Promise<{ ok: true; result: unknown } | { ok: false; status: number; message: string }> {
     const res = await this.fetchFn(`${API}${path}`, {
-      headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+      method,
+      headers: { authorization: `Bearer ${token}`, accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(10_000),
     });
-    let body: Raw = {};
+    let reply: Raw = {};
     try {
-      body = obj(await res.json());
+      reply = obj(await res.json());
     } catch {
-      body = {};
+      reply = {};
     }
-    if (!res.ok || body.success === false) {
-      const errors = Array.isArray(body.errors) ? body.errors.map((e) => String(obj(e).message ?? '')).filter(Boolean) : [];
+    if (!res.ok || reply.success === false) {
+      const errors = Array.isArray(reply.errors) ? reply.errors.map((e) => String(obj(e).message ?? '')).filter(Boolean) : [];
       return { ok: false, status: res.status, message: errors[0] || `Cloudflare answered ${res.status}` };
     }
-    return { ok: true, result: body.result };
+    return { ok: true, result: reply.result };
   }
 
   async snapshot(force = false): Promise<AccessSnapshot> {
@@ -246,6 +264,7 @@ export class CloudflareAccess {
       }
       const reusable = new Map<string, Raw>();
       if (policies.ok && Array.isArray(policies.result)) for (const p of policies.result) reusable.set(String(obj(p).id), obj(p));
+      this.account = account;
       snap.apps = (Array.isArray(apps.result) ? apps.result : []).map((a) => {
         const app = obj(a);
         return {
@@ -257,6 +276,13 @@ export class CloudflareAccess {
           policies: (Array.isArray(app.policies) ? app.policies : []).map((p) => mapPolicy(p, groupNames, reusable)),
         };
       });
+
+      // Note which applications share each reusable policy, so editing one can say so.
+      for (const app of snap.apps) {
+        for (const policy of app.policies) {
+          policy.sharedWith = snap.apps.filter((other) => other.id !== app.id && other.policies.some((p) => p.id === policy.id)).map((other) => other.name);
+        }
+      }
 
       const logs = await this.get(token, `/accounts/${account}/access/logs/access_requests?limit=100&direction=desc`);
       if (logs.ok && Array.isArray(logs.result)) {
@@ -279,5 +305,107 @@ export class CloudflareAccess {
     } catch (error) {
       return { ...snap, error: `Could not reach the Cloudflare API: ${(error as Error).message}` };
     }
+  }
+
+  // Adds or removes one email in an Access policy. Reads the policy fresh first,
+  // changes only its include list, and writes it back.
+  async changeEmail(opts: { appId: string; policyId: string; reusable: boolean; email: string; add: boolean }): Promise<{ ok: true } | { ok: false; message: string }> {
+    const { token } = await this.token();
+    if (!token) return { ok: false, message: 'Minder has no Cloudflare token.' };
+    const account = this.accountId ?? this.account;
+    if (!account) return { ok: false, message: 'Minder does not know the Cloudflare account yet. Refresh and try again.' };
+    const path = opts.reusable
+      ? `/accounts/${account}/access/policies/${opts.policyId}`
+      : `/accounts/${account}/access/apps/${opts.appId}/policies/${opts.policyId}`;
+    const current = await this.get(token, path);
+    if (!current.ok) return { ok: false, message: current.message };
+    const policy = { ...obj(current.result) };
+    const include = Array.isArray(policy.include) ? [...(policy.include as unknown[])] : [];
+    const email = opts.email.trim().toLowerCase();
+    const isThis = (rule: unknown) => String(obj(obj(rule).email).email ?? '').toLowerCase() === email;
+    let next: unknown[];
+    if (opts.add) {
+      if (include.some(isThis)) return { ok: false, message: `${email} is already on the list.` };
+      next = [...include, { email: { email } }];
+    } else {
+      next = include.filter((rule) => !isThis(rule));
+      if (next.length === include.length) return { ok: false, message: `${email} is not on the list.` };
+      if (!next.length) return { ok: false, message: 'That would leave nobody able to sign in. Add someone else first.' };
+    }
+    for (const key of ['id', 'uid', 'created_at', 'updated_at', 'app_count', 'reusable', 'precedence_in_app']) delete policy[key];
+    policy.include = next;
+    const saved = await this.call(token, 'PUT', path, policy);
+    if (!saved.ok) {
+      return {
+        ok: false,
+        message: saved.status === 403 || /auth/i.test(saved.message)
+          ? 'The Cloudflare token can only read. Give it "Access: Apps and Policies" Edit to change who can sign in.'
+          : saved.message,
+      };
+    }
+    this.cache.clear();
+    return { ok: true };
+  }
+
+  private async accountAndToken(): Promise<{ token: string; account: string } | { error: string }> {
+    const { token } = await this.token();
+    if (!token) return { error: 'Minder has no Cloudflare token.' };
+    if (!this.accountId && !this.account) await this.snapshot(true);
+    const account = this.accountId ?? this.account;
+    if (!account) return { error: 'Minder does not know the Cloudflare account.' };
+    return { token, account };
+  }
+
+  // Creates a reusable allow policy for a list of emails.
+  async createPolicy(name: string, emails: string[]): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+    const ctx = await this.accountAndToken();
+    if ('error' in ctx) return { ok: false, message: ctx.error };
+    const res = await this.call(ctx.token, 'POST', `/accounts/${ctx.account}/access/policies`, {
+      name,
+      decision: 'allow',
+      include: emails.map((email) => ({ email: { email } })),
+      exclude: [],
+      require: [],
+    });
+    if (!res.ok) return { ok: false, message: res.message };
+    this.cache.clear();
+    return { ok: true, id: String(obj(res.result).id) };
+  }
+
+  // Puts a hostname behind Cloudflare Access with an existing reusable policy.
+  async createApp(name: string, host: string, policyId: string): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+    const ctx = await this.accountAndToken();
+    if ('error' in ctx) return { ok: false, message: ctx.error };
+    const res = await this.call(ctx.token, 'POST', `/accounts/${ctx.account}/access/apps`, {
+      name,
+      domain: host,
+      type: 'self_hosted',
+      session_duration: '24h',
+      policies: [{ id: policyId, precedence: 1 }],
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        message: res.status === 403 || /auth/i.test(res.message) ? 'The Cloudflare token cannot create Access applications. It needs "Access: Apps and Policies" Edit.' : res.message,
+      };
+    }
+    this.cache.clear();
+    return { ok: true, id: String(obj(res.result).id) };
+  }
+
+  async deleteApp(id: string): Promise<{ ok: boolean; message?: string }> {
+    const ctx = await this.accountAndToken();
+    if ('error' in ctx) return { ok: false, message: ctx.error };
+    const res = await this.call(ctx.token, 'DELETE', `/accounts/${ctx.account}/access/apps/${id}`);
+    this.cache.clear();
+    return res.ok ? { ok: true } : { ok: false, message: res.message };
+  }
+
+  async deletePolicy(id: string): Promise<{ ok: boolean; message?: string }> {
+    const ctx = await this.accountAndToken();
+    if ('error' in ctx) return { ok: false, message: ctx.error };
+    const res = await this.call(ctx.token, 'DELETE', `/accounts/${ctx.account}/access/policies/${id}`);
+    this.cache.clear();
+    return res.ok ? { ok: true } : { ok: false, message: res.message };
   }
 }

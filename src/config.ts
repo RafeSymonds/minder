@@ -20,6 +20,8 @@ export type Config = {
   access: { cloudflare: CloudflareAccessConfig };
   refreshSeconds: number;
   selfLabel: string;
+  // Launchd label prefix for services added with `bin/minder add`.
+  servicePrefix: string;
   launchd: {
     // Labels from /Library/LaunchDaemons and /Library/LaunchAgents to show.
     systemInclude: string[];
@@ -42,6 +44,7 @@ export const DEFAULT_CONFIG: Config = {
   access: { cloudflare: { enabled: false, teamDomain: '', aud: '', allowedEmails: [] } },
   refreshSeconds: 10,
   selfLabel: 'com.rafe.minder',
+  servicePrefix: 'com.rafe',
   launchd: {
     systemInclude: ['com.rafe.*', 'com.lobs.*', 'homebrew.mxcl.*'],
     userExclude: ['com.valvesoftware.*', 'com.google.*', 'com.microsoft.*', 'com.adobe.*'],
@@ -93,6 +96,7 @@ export function mergeConfig(raw: unknown): Config {
   const refresh = Number(raw.refreshSeconds);
   if (Number.isFinite(refresh) && refresh >= 3 && refresh <= 600) cfg.refreshSeconds = Math.round(refresh);
   if (typeof raw.selfLabel === 'string') cfg.selfLabel = raw.selfLabel;
+  if (typeof raw.servicePrefix === 'string' && /^[a-z0-9.-]+$/i.test(raw.servicePrefix)) cfg.servicePrefix = raw.servicePrefix;
   if (isObject(raw.launchd)) {
     cfg.launchd.systemInclude = stringList(raw.launchd.systemInclude, cfg.launchd.systemInclude);
     cfg.launchd.userExclude = stringList(raw.launchd.userExclude, cfg.launchd.userExclude);

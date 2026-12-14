@@ -77,9 +77,11 @@ status() {
 }
 
 case "${1:-}" in
+  add|remove|list|logs) exec "$NODE" "$ROOT/src/cli.ts" "$@" ;;
   start) shift; start "${1:-}" ;;
   stop) stop ;;
   restart) stop; start --build ;;
   status) status ;;
-  *) echo "Usage: bin/minder start [--build] | stop | restart | status"; exit 2 ;;
+  help|-h|--help) echo "Usage: bin/minder start [--build] | stop | restart | status"; "$NODE" "$ROOT/src/cli.ts" --help ;;
+  *) echo "Usage: bin/minder start [--build] | stop | restart | status | add | remove | list | logs   (bin/minder help for details)"; exit 2 ;;
 esac

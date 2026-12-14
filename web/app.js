@@ -24,7 +24,7 @@ const KIND_LABEL = {
 };
 
 const ACTION_LABEL = { start: 'Start', stop: 'Stop', restart: 'Restart', enable: 'Enable', disable: 'Disable', remove: 'Remove' };
-const ACTION_DONE = { start: 'Started', stop: 'Stopped', restart: 'Restarted', enable: 'Enabled', disable: 'Disabled', remove: 'Removed', add: 'Added' };
+const ACTION_DONE = { start: 'Started', stop: 'Stopped', restart: 'Restarted', enable: 'Enabled', disable: 'Disabled', remove: 'Removed', add: 'Added', grant: 'Changed who can open', revoke: 'Changed who can open' };
 const ACTION_ICON = { start: 'start', stop: 'stop', restart: 'restart', enable: 'power', disable: 'power', remove: 'remove' };
 const DESTRUCTIVE = new Set(['stop', 'disable', 'remove']);
 const EXPOSURE_LABEL = { loopback: 'This Mac', tailnet: 'Tailnet', all: 'Every network', lan: 'Local network' };
@@ -53,6 +53,7 @@ const state = {
   // A form with unsaved edits is not redrawn by background refreshes.
   formDirty: false,
   advancedOpen: false,
+  setupOpen: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -963,7 +964,6 @@ function renderSettings(inv) {
               ? `The Access application "${d.app}" lets in ${d.who}.`
               : 'Visitors see the Cloudflare sign-in page first.'
             : `${host} does not ask for a sign-in yet. Create an Access application for it in Cloudflare.`,
-          h('a', { class: 'btn', href: appLink, target: '_blank', rel: 'noreferrer' }, d?.app ? 'Change who' : 'Open Cloudflare', icon('external')),
         ),
         step(
           cf.enabled ? settingsMatch || (d && !d.teamDomain ? null : false) : false,
@@ -978,18 +978,38 @@ function renderSettings(inv) {
         ),
       );
 
-  const headline = cf.enabled
-    ? settingsMatch && d?.routed && d?.behindAccess
-      ? `On. Anyone opening https://${host} signs in with Cloudflare first${d.who ? `, and only ${d.who} can get in` : ''}.`
-      : 'On, but a step below still needs attention.'
-    : 'Off. Minder refuses every request that comes through Cloudflare.';
+  const allGood = cf.enabled && settingsMatch && d?.routed && d?.behindAccess;
+  const passing = [d?.routed, d?.behindAccess, cf.enabled && settingsMatch].filter(Boolean).length;
+  const headline = !cf.enabled
+    ? 'Off. Minder refuses every request that comes through Cloudflare.'
+    : allGood
+      ? `On at https://${host}. Visitors sign in with Cloudflare first.`
+      : 'On, but a setup check below needs attention.';
+  const hostRoute = inv.routes.find((r) => r.hostname === host);
+  const who = hostRoute?.access?.app
+    ? peopleList(hostRoute.access, host)
+    : d?.tokenReady
+      ? h('p', { class: 'note', text: `No Access application covers ${host}, so Cloudflare does not ask anyone to sign in.` })
+      : h('p', { class: 'note' }, 'Add the Cloudflare token in "Who has access" below to see the list here.');
 
   const access = h(
     'form',
     { class: 'card', on: { submit: saveAccess } },
     h('h3', { text: 'Open Minder from anywhere' }),
-    h('p', { text: headline }),
-    checklist,
+    h('p', { class: 'headline' }, h('span', { class: `lamp ${allGood ? 'on' : cf.enabled ? 'warn' : ''}`, 'aria-hidden': 'true' }), headline),
+    h(
+      'div',
+      { class: 'section-head' },
+      h('h4', { text: hostRoute?.access?.app ? `Who can get in` : 'Who can get in' }),
+      host ? h('a', { class: 'btn', href: appLink, target: '_blank', rel: 'noreferrer' }, d?.app ? 'Change who' : 'Open Cloudflare', icon('external')) : null,
+    ),
+    who,
+    h(
+      'details',
+      { class: 'advanced', open: !allGood || state.setupOpen, on: { toggle: (e) => { state.setupOpen = e.target.open; } } },
+      h('summary', {}, icon('chevron'), `Setup checks: ${passing} of 3 pass`),
+      checklist,
+    ),
     h('label', { class: 'switch' }, enabled, 'Let signed-in people open Minder through Cloudflare'),
     h('div', { class: 'field' }, h('label', { for: 'cf-hosts', text: 'Public address' }), hostsInput),
     h(
@@ -1305,6 +1325,107 @@ function routePanel(route) {
 
 const DECISION_LABEL = { allow: 'Allow', deny: 'Block', bypass: 'Bypass', non_identity: 'Service auth' };
 
+async function changeAccess(host, email, action) {
+  try {
+    const res = await api('/api/access/email', { host, email, action });
+    if (res.ok) {
+      const also = res.sharedWith?.length ? ` This also applies to ${res.sharedWith.join(', ')}.` : '';
+      toast(true, action === 'add' ? `${email} can now sign in to ${host}.${also}` : `${email} can no longer sign in to ${host}.${also}`);
+      state.formDirty = false;
+    } else {
+      toast(false, 'Could not change who can sign in.', res.error);
+    }
+  } catch (error) {
+    toast(false, 'Could not change who can sign in.', error.message);
+  }
+  await refresh(true);
+  if (state.view === 'settings') loadSettings();
+}
+
+// Who the Access policies let in, one row per person or rule, with their last sign-in.
+// With a host, people can be added and removed.
+function peopleList(access, host) {
+  const allow = access.policies.filter((p) => p.decision === 'allow' || p.decision === 'non_identity');
+  const bypass = access.policies.some((p) => p.decision === 'bypass' && p.include.includes('everyone'));
+  const rules = bypass ? ['everyone'] : [...new Set(allow.flatMap((p) => p.include))];
+  const requires = [...new Set(allow.flatMap((p) => p.require))];
+  const excludes = [...new Set(allow.flatMap((p) => p.exclude))];
+  if (!rules.length) return h('p', { class: 'form-error', text: 'Nobody. The Access application has no allow policy.' });
+  const kindOf = (rule) =>
+    rule === 'everyone'
+      ? bypass ? 'Anyone, no sign-in needed' : 'Anyone who can sign in'
+      : rule.startsWith('anyone @') ? 'Everyone with this email domain'
+      : rule.startsWith('group ') ? 'Cloudflare Access group'
+      : rule.includes('@') ? 'Email'
+      : 'Rule';
+  const label = (rule) => (rule === 'everyone' ? 'Everyone' : rule.startsWith('anyone @') ? rule.slice('anyone '.length) : rule.startsWith('group ') ? rule.slice(6) : rule);
+  const isEmail = (rule) => rule.includes('@') && !rule.startsWith('anyone @');
+  const editable = Boolean(host) && !bypass;
+  const rows = rules.map((rule) => {
+    const last = access.signIns.find((e) => e.allowed && e.email.toLowerCase() === rule.toLowerCase());
+    const blocked = access.signIns.find((e) => !e.allowed && e.email.toLowerCase() === rule.toLowerCase());
+    const key = `access|${host}|${rule}`;
+    const confirming = state.confirm?.key === key && state.confirm.until > Date.now();
+    const remove =
+      editable && isEmail(rule)
+        ? h(
+            'button',
+            {
+              type: 'button',
+              class: confirming ? 'btn confirm' : 'icon-button',
+              'aria-label': `Remove ${rule}`,
+              title: 'Remove',
+              on: {
+                click: (e) => {
+                  e.stopPropagation();
+                  if (!confirming) {
+                    state.confirm = { key, until: Date.now() + 4000 };
+                    render();
+                    setTimeout(() => { if (state.confirm?.key === key) { state.confirm = null; render(); } }, 4100);
+                    return;
+                  }
+                  state.confirm = null;
+                  changeAccess(host, rule, 'remove');
+                },
+              },
+            },
+            confirming ? 'Confirm remove' : icon('close'),
+          )
+        : null;
+    return h(
+      'li',
+      { class: 'person' },
+      h('span', { class: 'avatar', 'aria-hidden': 'true', text: label(rule).replace(/^@/, '').charAt(0).toUpperCase() }),
+      h('span', { class: 'who' }, h('strong', { text: label(rule) }), h('small', { text: kindOf(rule) })),
+      h('span', { class: 'when', text: last ? `Signed in ${clock(last.at)}` : blocked ? `Blocked ${clock(blocked.at)}` : isEmail(rule) ? 'No recent sign-in' : '' }),
+      remove,
+    );
+  });
+  if (editable) {
+    const input = h('input', { class: 'input', type: 'email', placeholder: 'name@example.com', 'aria-label': 'Email to let in', autocomplete: 'off', spellcheck: 'false' });
+    const add = () => {
+      const email = input.value.trim();
+      if (email) changeAccess(host, email, 'add');
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        add();
+      }
+    });
+    rows.push(h('li', { class: 'person add-person' }, input, h('button', { type: 'button', class: 'btn', on: { click: add } }, 'Add')));
+  }
+  const edited = access.policies.filter((p) => p.decision === 'allow').find((p) => p.include.some(isEmail)) ?? access.policies.find((p) => p.decision === 'allow');
+  return [
+    h('ul', { class: 'people' }, rows),
+    editable && edited?.sharedWith?.length
+      ? h('p', { class: 'note', text: `This list is the Cloudflare policy "${edited.name}", which also controls ${edited.sharedWith.join(', ')}. Changes apply there too.` })
+      : null,
+    requires.length ? h('p', { class: 'note', text: `Everyone above must also match: ${requires.join(', ')}.` }) : null,
+    excludes.length ? h('p', { class: 'note', text: `Never let in: ${excludes.join(', ')}.` }) : null,
+  ];
+}
+
 // Who Cloudflare Access lets through this hostname, and who signed in lately.
 function accessSection(route) {
   const status = state.inv?.access;
@@ -1360,9 +1481,15 @@ function accessSection(route) {
       'div',
       { class: 'panel-section' },
       h('h3', { class: 'label-caps', text: 'Who can open it' }),
-      h('p', {}, h('strong', { text: a.who })),
-      a.app ? h('p', { class: 'note', text: `Access application "${a.app}"${a.sessionDuration ? `, sign-ins last ${a.sessionDuration}` : ''}.` }) : null,
-      policies,
+      a.app ? peopleList(a, route.wildcard ? undefined : route.hostname) : h('p', {}, h('strong', { text: a.who })),
+      a.app && policies
+        ? h(
+            'details',
+            { class: 'advanced' },
+            h('summary', {}, icon('chevron'), `Policy details: application "${a.app}"${a.sessionDuration ? `, sign-ins last ${a.sessionDuration}` : ''}`),
+            policies,
+          )
+        : null,
     ),
     h('div', { class: 'panel-section' }, h('h3', { class: 'label-caps', text: 'Recent sign-ins' }), signIns),
   ];

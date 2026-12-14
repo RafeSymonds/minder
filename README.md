@@ -23,6 +23,16 @@ bin/minder status
 
 Minder runs as the launchd agent `com.rafe.minder` and listens on `http://127.0.0.1:8790`. It needs Node 24 or newer and has no npm dependencies. Its log is `~/Library/Logs/com.rafe.minder.log`.
 
+## Adding a service
+
+```
+bin/minder add my-api --run "node server.js" --dir ~/code/my-api --port 9100 --tailnet --public my-api.lobslab.com
+```
+
+This writes and loads a launchd agent (`com.rafe.my-api`, kept alive, logging to `~/Library/Logs/com.rafe.my-api.log`), waits for the port to answer, and serves it on the tailnet. It also routes the public hostname through this Mac's cloudflared tunnel and puts it behind a Cloudflare Access sign-in, letting in the same people who can open Minder. Use `--allow` for another list of emails, `--open` for no sign-in, and `--schedule "every 5m"` for a job instead of a server. `bin/minder remove my-api` undoes all of it. `bin/minder list` and `bin/minder logs NAME` show what runs. Run `bin/minder help` for every option.
+
+The Minder skill in `~/.claude/skills/minder` tells Claude sessions to use these commands.
+
 ## Reaching it
 
 Minder only listens on loopback. The Settings page sets up two other ways in.

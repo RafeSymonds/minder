@@ -1508,7 +1508,114 @@ textarea.input {
 }
 
 .checklist {
-  margin: 4px 0 6px;
+  margin: 12px 0 4px;
+}
+
+.card > p.headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.section-head h4 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.section-head a.btn {
+  text-decoration: none;
+}
+
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 640px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.person + .person {
+  border-top: 1px solid var(--border);
+}
+
+.person .avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.person .who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.person .who strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.person .who small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.person .when {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.people + .note {
+  margin: 8px 0 0;
+}
+
+.person .icon-button {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.add-person {
+  gap: 8px;
+  background: var(--surface-2);
+}
+
+.add-person .input {
+  flex: 1;
+  max-width: none;
+  min-height: 32px;
+}
+
+.add-person .btn {
+  height: 32px;
 }
 
 .advanced {
@@ -1934,6 +2041,21 @@ textarea.input {
 
   .access-row {
     grid-template-columns: 14px minmax(0, 1fr);
+  }
+
+  .person {
+    flex-wrap: wrap;
+  }
+
+  .person .when {
+    order: 3;
+    margin-left: 42px;
+    flex-basis: 100%;
+  }
+
+  .person .icon-button,
+  .person .btn.confirm {
+    margin-left: auto;
   }
 
   .access-row > :last-child:not(.what) {

@@ -19,7 +19,7 @@ test('rules read as plain phrases', () => {
 test('reusable policies referenced by id get their rules', () => {
   const reusable = new Map([['p1', { id: 'p1', name: 'email', decision: 'allow', include: [{ email: { email: 'me@example.com' } }] }]]);
   const p = mapPolicy({ id: 'p1', precedence: 1 }, groups, reusable);
-  assert.deepEqual(p, { name: 'email', decision: 'allow', include: ['me@example.com'], require: [], exclude: [] });
+  assert.deepEqual(p, { id: 'p1', reusable: true, sharedWith: [], name: 'email', decision: 'allow', include: ['me@example.com'], require: [], exclude: [] });
 });
 
 const apps: AccessApp[] = [
@@ -83,4 +83,38 @@ test('a token without Access permission explains what to add', async () => {
   const snap = await new CloudflareAccess({ tokenFile, accountId: 'acc', fetchFn }).snapshot();
   assert.match(snap.error ?? '', /Apps and Policies Read/);
   assert.equal(snap.tokenFileLoose, false);
+});
+
+test('adding and removing an email rewrites only the include list', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'minder-cf-'));
+  const tokenFile = join(dir, 'token');
+  await writeFile(tokenFile, 't', { mode: 0o600 });
+  let stored: Record<string, unknown> = {
+    id: 'p1',
+    name: 'email',
+    decision: 'allow',
+    reusable: true,
+    created_at: 'x',
+    include: [{ email: { email: 'a@example.com' } }],
+    exclude: [],
+    require: [],
+  };
+  const puts: Record<string, unknown>[] = [];
+  const fetchFn = async (url: string, init: { method?: string; body?: string }) => {
+    assert.ok(url.endsWith('/accounts/acc/access/policies/p1'));
+    if (init.method === 'PUT') {
+      const body = JSON.parse(init.body!);
+      puts.push(body);
+      stored = { ...stored, ...body };
+    }
+    return { ok: true, status: 200, json: async () => ({ success: true, result: stored }) };
+  };
+  const cf = new CloudflareAccess({ tokenFile, accountId: 'acc', fetchFn });
+  assert.deepEqual(await cf.changeEmail({ appId: 'a', policyId: 'p1', reusable: true, email: 'B@Example.com', add: true }), { ok: true });
+  assert.deepEqual(puts[0].include, [{ email: { email: 'a@example.com' } }, { email: { email: 'b@example.com' } }]);
+  assert.equal('id' in puts[0], false);
+  assert.equal('created_at' in puts[0], false);
+  assert.match((await cf.changeEmail({ appId: 'a', policyId: 'p1', reusable: true, email: 'b@example.com', add: true }) as { message: string }).message, /already/);
+  assert.deepEqual(await cf.changeEmail({ appId: 'a', policyId: 'p1', reusable: true, email: 'a@example.com', add: false }), { ok: true });
+  assert.match((await cf.changeEmail({ appId: 'a', policyId: 'p1', reusable: true, email: 'b@example.com', add: false }) as { message: string }).message, /nobody/);
 });
